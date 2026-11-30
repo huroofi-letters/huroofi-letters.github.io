@@ -1,0 +1,4 @@
+Colors update, November 30 2026.
+Story texts, color lines and song lyrics: written for this game.
+Story and color voice: generated Arabic text-to-speech, no third-party recordings.
+Color song: lyrics written for this game. Melody and singing generated with Suno (suno.com) on a free plan, downloaded by the account owner. Free-plan songs are for personal, non-commercial use only; Suno keeps ownership.
