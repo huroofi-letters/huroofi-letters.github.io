@@ -835,7 +835,44 @@ function repeatName(n){
  box.textContent='اسمع: '+n;say(n);
  repeatTimer=setTimeout(()=>{box.textContent='دورك! قل: '+n;say('قل مثلي');window.repeatEnd=setTimeout(()=>{box.textContent=n; say(n);repeatTimer=setTimeout(()=>box.remove(),2500)},3500)},1800);
 }
-function colorPalette(){show(`<div class="top"><button class="sp" onclick="basics()">›</button><h3>نكتشف الألوان</h3><span></span></div><p class="sub">اضغط على اللون. اسمع اسمه، ثم قل مثله.</p><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">${basicItems('colors').map(x=>`<button class="ch" style="height:148px;padding:8px;font-size:16px;display:flex;flex-direction:column;align-items:center;justify-content:center" onclick="repeatName('${x.n}')"><span style="display:block;width:86px;height:86px;flex:none">${x.p}</span><span style="display:block;font-size:15px;line-height:1.5">${x.n}</span></button>`).join('')}</div><button class="btn" onclick="basicPlay('colors')">اسمع واختر</button><p class="small">خياران كبيران، بلا وقت ولا خسارة. مع شخص كبير.</p>`);say('اضغط واسمع اسم اللون')}
+
+const COLOR_EX={"أحمر": "مثل التفاحة", "أزرق": "مثل البحر", "أصفر": "مثل الشمس", "أخضر": "مثل ورق الشجر", "برتقالي": "مثل البرتقالة", "بنفسجي": "مثل العنب", "وردي": "مثل الوردة", "بني": "مثل الشوكولاتة", "أسود": "مثل الليل", "أبيض": "مثل الحليب", "رمادي": "مثل الغيمة", "أزرق فاتح": "مثل السماء"};
+const COLOR_STORIES=[["التفاحة الحمراء", ["في الحديقة شجرة كبيرة.", "على الشجرة تفاحة حمراء.", "جاءت ليلى وقالت: ما أجمل التفاحة الحمراء!", "أخذت ليلى التفاحة وقالت: أحمر، أحمر، أحمر.", "وأكلت التفاحة مع أمها. ما أطيبها!"]], ["الشمس الصفراء", ["في الصباح خرجت الشمس الصفراء.", "قالت الشمس: صباح الخير يا ورقة.", "كانت الورقة خضراء، وقالت: صباح النور يا شمس.", "ضحكت الشمس الصفراء، وصارت الحديقة دافئة وجميلة."]], ["السمكة الزرقاء", ["عاشت سمكة صغيرة في البحر الأزرق.", "سألت السمكة: ما لون السماء؟", "قال العصفور: السماء زرقاء فاتحة.", "فرحت السمكة وقالت: أزرق، وأزرق فاتح. ما أجمل الألوان!"]], ["قوس قزح", ["نزل المطر، ثم خرجت الشمس.", "ظهر في السماء قوس قزح.", "فيه أحمر وبرتقالي وأصفر.", "وفيه أخضر وأزرق وبنفسجي.", "عدّ معنا: أحمر، برتقالي، أصفر، أخضر، أزرق، بنفسجي."]], ["القمر الأبيض", ["في الليل صارت السماء سوداء.", "ظهر القمر الأبيض في السماء.", "قالت النجمة: أنا بيضاء مثلك يا قمر.", "نام الأطفال وقالوا: ليلة سعيدة."]]];
+const SCENES=[
+'<rect width="120" height="120" fill="#d9f0ff"/><rect y="88" width="120" height="32" fill="#7bc77e"/><rect x="54" y="52" width="12" height="40" fill="#986541"/><circle cx="60" cy="40" r="30" fill="#2caa6e"/><circle cx="50" cy="44" r="7" fill="#e54646"/><circle cx="70" cy="34" r="7" fill="#e54646"/>',
+'<rect width="120" height="120" fill="#d9f0ff"/><circle cx="60" cy="36" r="24" fill="#f7d339"/><path d="M60 118V70q30-14 40-30-30-2-40 30Q50 54 22 54q14 18 38 16" fill="#2caa6e"/>',
+'<rect width="120" height="120" fill="#8ed4f2"/><rect y="70" width="120" height="50" fill="#3582df"/><ellipse cx="60" cy="92" rx="26" ry="14" fill="#6aa8ee"/><path d="M86 92l16-12v24Z" fill="#6aa8ee"/><circle cx="48" cy="88" r="3" fill="#252b35"/>',
+'<rect width="120" height="120" fill="#d9f0ff"/><g fill="none" stroke-width="7"><path d="M12 100a48 48 0 0 1 96 0" stroke="#e54646"/><path d="M19 100a41 41 0 0 1 82 0" stroke="#f68c32"/><path d="M26 100a34 34 0 0 1 68 0" stroke="#f7d339"/><path d="M33 100a27 27 0 0 1 54 0" stroke="#2caa6e"/><path d="M40 100a20 20 0 0 1 40 0" stroke="#3582df"/><path d="M47 100a13 13 0 0 1 26 0" stroke="#9b68c7"/></g>',
+'<rect width="120" height="120" fill="#252b35"/><circle cx="60" cy="52" r="26" fill="#fff"/><path d="M20 20l3 7 7 1-6 5 2 7-6-4-6 4 2-7-6-5 7-1Z" fill="#f7d339"/><path d="M96 80l3 7 7 1-6 5 2 7-6-4-6 4 2-7-6-5 7-1Z" fill="#f7d339"/>'];
+const sceneSvg=i=>`<svg role="img" aria-hidden="true" viewBox="0 0 120 120" style="width:100%;height:100%;max-width:230px;max-height:230px;border-radius:22px">${SCENES[i]}</svg>`;
+function colorLearn(i){
+ const a=basicItems('colors'),x=a[i],ex=COLOR_EX[x.n]||'',line='هذا اللون '+x.n+'. '+ex;
+ show(`<div class="top"><button class="sp" onclick="colorPalette()">›</button><h3>الألوان</h3><span class="num">${i+1}/${a.length}</span></div><div class="spacer"></div><div class="say" style="min-height:160px;height:190px;display:flex;justify-content:center">${x.p}</div><h1 style="text-align:center">${x.n}</h1><p class="sub">${ex}</p><button class="btn alt" onclick="say(['${x.n}','${x.n}','${x.n}'])">اسمع مرة ثانية</button><button class="btn alt" onclick="repeatName('${x.n}')">قل مثلي</button><div class="spacer"></div><button class="btn" onclick="${i+1<a.length?`colorLearn(${i+1})`:'colorStories()'}">${i+1<a.length?'التالي':'قصص الألوان'}</button>`);
+ setTimeout(()=>say([x.n,x.n,x.n,line]),200);
+}
+function colorStories(){
+ show(`<div class="top"><button class="sp" onclick="colorPalette()">›</button><h3>قصص الألوان</h3><span></span></div><p class="sub">اختر قصة قصيرة واسمعها.</p>${COLOR_STORIES.map((s,i)=>`<button class="opt" style="min-height:96px" onclick="colorStory(${i})"><span style="display:block;width:76px;height:76px">${sceneSvg(i)}</span><b>${s[0]}</b></button>`).join('')}`);
+ say('قصص الألوان');
+}
+function colorStory(i){
+ const s=COLOR_STORIES[i];
+ show(`<div class="top"><button class="sp" onclick="colorStories()">›</button><h3>${s[0]}</h3><span></span></div><div class="say" style="display:flex;justify-content:center;height:230px">${sceneSvg(i)}</div><div class="card" style="font-size:20px;line-height:1.9">${s[1].map(t=>`<div>${t}</div>`).join('')}</div><button class="btn" onclick="say([${JSON.stringify(s[0])},...COLOR_STORIES[${i}][1]])">اسمع القصة</button><button class="btn alt" onclick="colorStory(${(i+1)%COLOR_STORIES.length})">القصة التالية</button>`);
+ setTimeout(()=>say([s[0],...s[1]]),250);
+}
+(function loadColorAud(){fetch('4-4-color-audio.json').then(r=>r.json()).then(j=>{const m=()=>{if(typeof AUD!=='undefined'&&Object.keys(AUD).length>300)Object.assign(AUD,j);else setTimeout(m,400)};m()}).catch(()=>{})})();
+
+let songA=null;
+function stopSong(){try{songA&&songA.pause()}catch(e){}songA=null}
+function colorSong(){
+ stopSong();
+ show(`<div class="top"><button class="sp" onclick="stopSong();colorPalette()">›</button><h3>أغنية الألوان</h3><span></span></div><div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:10px">${basicItems('colors').map(x=>`<span style="display:block;width:54px;height:54px">${x.p}</span>`).join('')}</div><div class="card" style="font-size:20px;line-height:1.9"><div>أحمر أحمر، مثل التفاحة</div><div>أزرق أزرق، مثل البحر</div><div>أصفر أصفر، مثل الشمس</div><div>أخضر أخضر، مثل الورقة</div><div>برتقالي برتقالي، مثل البرتقالة</div><div>بنفسجي بنفسجي، مثل العنب</div><div>وردي وردي، مثل الوردة</div><div>ألوان ألوان، ما أحلى الألوان</div></div><button class="btn" id="songBtn" onclick="playSong()">شغّل الأغنية</button><p class="small">كلمات الأغنية من تأليفنا. اللحن والغناء أُنشئا بأداة Suno بالخطة المجانية، للاستخدام الشخصي وغير التجاري.</p>`);
+}
+function playSong(){
+ stopSong();try{speechSynthesis.cancel()}catch(e){}
+ songA=new Audio('1-6-color-song-suno.mp3');duck(.02);songA.onended=()=>{duck(.07);const b=document.getElementById('songBtn');if(b)b.textContent='مرة ثانية'};songA.play().catch(()=>{});
+ const b=document.getElementById('songBtn');if(b)b.textContent='مرة ثانية';
+}
+function colorPalette(){show(`<div class="top"><button class="sp" onclick="basics()">›</button><h3>نكتشف الألوان</h3><span></span></div><p class="sub">اضغط على اللون. اسمع اسمه، ثم قل مثله.</p><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">${basicItems('colors').map((x,ix)=>`<button class="ch" style="height:148px;padding:8px;font-size:16px;display:flex;flex-direction:column;align-items:center;justify-content:center" onclick="colorLearn(${ix})"><span style="display:block;width:86px;height:86px;flex:none">${x.p}</span><span style="display:block;font-size:15px;line-height:1.5">${x.n}</span></button>`).join('')}</div><button class="btn" onclick="colorLearn(0)">نتعلم اللون بعد اللون</button><button class="btn alt" onclick="colorStories()">قصص الألوان</button><button class="btn alt" onclick="colorSong()">أغنية الألوان</button><button class="btn" onclick="basicPlay('colors')">اسمع واختر</button><p class="small">خياران كبيران، بلا وقت ولا خسارة. مع شخص كبير.</p>`);say('اضغط واسمع اسم اللون')}
 function basicLearn(c,i){
  const a=basicItems(c),x=a[i];
  show(`<div class="top"><button class="sp" onclick="basics()">›</button><h3>${basicTitle(c)}</h3><span class="num">${i+1}/${a.length}</span></div><div class="spacer"></div><div class="say" style="min-height:160px;height:190px;display:flex;justify-content:center">${x.p}</div><h1 style="text-align:center">${x.n}</h1><button class="btn alt" onclick="say('${x.n}')">اسمع مرة ثانية</button><div class="spacer"></div><button class="btn" onclick="${i+1<a.length?`basicLearn('${c}',${i+1})`:`basicPlay('${c}')`}">${i+1<a.length?'التالي':'هيا نلعب'}</button>`);
@@ -899,4 +936,4 @@ function gateScreen(msg,withCode,cfg){
 })();
 </script>
 </body>
-                  </html>
+ </html>
