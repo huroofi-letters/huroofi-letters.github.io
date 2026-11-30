@@ -103,6 +103,8 @@ canvas{width:100%;max-width:340px;aspect-ratio:1;background:#fff;border:3px dash
 .mark{display:flex;gap:10px;align-items:center;margin:6px 0}
 .mark b{font-size:46px;min-width:70px;text-align:center;line-height:1.6}
 </style>
+<script>window.goatcounter={path:'/',title:'حروفي',referrer:'',no_events:true};</script>
+<script data-goatcounter="https://huroofi-issawi.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
 <body>
 <div class="bgdec" aria-hidden="true"><i style="top:6%;right:6%;font-size:74px;color:#12a594">أ</i><i style="top:14%;left:8%;font-size:56px;color:#ff7bac;animation-delay:1.2s">ب</i><i style="top:44%;right:3%;font-size:60px;color:#9b7ede;animation-delay:2.1s">ت</i><i style="top:64%;left:5%;font-size:66px;color:#ff8a3d;animation-delay:.6s">ح</i><i style="top:82%;right:12%;font-size:52px;color:#6366f1;animation-delay:1.7s">ر</i><i style="top:36%;left:2%;font-size:48px;color:#f59e0b;animation-delay:2.8s">س</i></div>
@@ -393,7 +395,7 @@ function parent_(){
   <div class="card"><div class="small">سرعة الصوت</div><div class="row" style="margin-top:8px">${[[.5,'بطيء جدًا'],[.65,'بطيء'],[.85,'عادي']].map(r=>`<button class="btn ${RATE()===r[0]?'':'alt'}" style="margin:0;font-size:15px;padding:12px" onclick="S.rate=${r[0]};save();say('هذا حرف باء');parent_()">${r[1]}</button>`).join('')}</div></div>
   <div class="card"><div class="small">نطق الاسم</div><input type="text" id="sn" value="${k.say||k.name}" style="margin:8px 0"><div class="row"><button class="btn alt" style="margin:0" onclick="say($('#sn').value)">🔊 سماع</button><button class="btn" style="margin:0" onclick="kid().say=$('#sn').value.trim()===kid().name?'':$('#sn').value.trim();save();good()">حفظ</button></div></div>
   <div class="card"><div class="small">خطته</div>${planText(k).map(x=>`<p style="margin:6px 0">• ${x}</p>`).join('')}</div>
-  <p class="small">البيانات محفوظة على هذا الجهاز فقط ولا تُرسل لأي جهة.</p>
+  <p class="small">أسماء الأطفال وتقدمهم محفوظة على هذا الجهاز فقط. عدّاد الزيارات يرسل أعدادًا مجمعة بلا أسماء ولا معرّفات أطفال ولا ملفات ارتباط.</p>
   <button class="btn alt" onclick="if(confirm('حذف ${k.name} وكل تقدمه؟')){S.kids=S.kids.filter(x=>x.id!=='${k.id}');S.cur=null;save();start()}">حذف هذا الطفل</button>`);
 }
 
