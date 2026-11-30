@@ -167,7 +167,7 @@ const kid=()=>S.kids.find(k=>k.id===S.cur);
 const curH=()=>{const k=kid();return HAR.slice(0,(k&&k.hs)||1)};
 const $=s=>document.querySelector(s);
 const app=$('#app');
-const show=h=>{if(window._bg){window._bg.stop();window._bg=null}app.innerHTML=h;window.scrollTo(0,0)};
+const show=h=>{if(window._bg){window._bg.stop();window._bg=null}app.innerHTML=h.replace(/ا([َُ])/g,'أ$1').replace(/اِ/g,'إِ');window.scrollTo(0,0)};
 const sh=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
 const pick=(a,n)=>sh(a).slice(0,n);
 
@@ -176,7 +176,7 @@ let voice=null;
 function loadVoice(){const v=speechSynthesis.getVoices().filter(x=>/^ar/i.test(x.lang));const sc=x=>(/enhanced|premium|neural|natural/i.test(x.name)?4:0)+(/SA/i.test(x.lang)?2:0)+(x.localService?0:1);voice=v.sort((a,b)=>sc(b)-sc(a))[0]||null}
 if('speechSynthesis' in window){loadVoice();speechSynthesis.onvoiceschanged=loadVoice}
 let sayTok=0,AUD={},curA=null;
-const AUDN=['audio.json','1-audio3.json','1-audio2.json','8-audio.json'];(function loadAud(i){if(i>=AUDN.length)return;fetch(AUDN[i]).then(r=>r.json()).then(j=>{if(Object.keys(j).length>500){AUD=j;startMusic()}else loadAud(i+1)}).catch(()=>loadAud(i+1))})(0);
+const AUDN=['audio.json','1-audio3.json','1-audio2.json','8-audio.json'];(function loadAud(i){if(i>=AUDN.length)return;fetch(AUDN[i]).then(r=>r.json()).then(j=>{if(Object.keys(j).length>500){AUD=j;fetch('basics-audio.json').then(r=>r.json()).then(b=>Object.assign(AUD,b)).catch(()=>{});startMusic()}else loadAud(i+1)}).catch(()=>loadAud(i+1))})(0);
 let musA=null,musOn=true;try{musOn=localStorage.getItem('huroofi_mus')!=='0'}catch(e){}
 function startMusic(){try{if(!musOn||musA||!AUD.__music__)return;musA=new Audio(AUD.__music__);musA.loop=true;musA.volume=.09;const p=musA.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
 function musicIcon(){return `<svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><path d="M13 23V8l14-3v15M13 11l14-3" fill="none" stroke="#0d9488" stroke-width="3" stroke-linejoin="round"/><ellipse cx="9" cy="24" rx="5" ry="4" fill="#0d9488"/><ellipse cx="23" cy="21" rx="5" ry="4" fill="#0d9488"/>${musOn?'':'<path d="m3 3 26 26" stroke="#b83242" stroke-width="3"/>'}</svg>`}
@@ -227,7 +227,7 @@ const dedicHTML=()=>DEDICATION?`<div class="card" style="text-align:center;margi
 function welcome(){
   show(`<div class="spacer"></div><div class="mascot"><svg aria-label="بومة حروفي" role="img" viewBox="0 0 120 112" style="width:84px;height:80px;vertical-align:middle"><path fill="#0d9488" d="M17 12 37 25Q60 13 83 25L103 12 98 49Q113 103 60 108 7 103 22 49Z"/><ellipse cx="42" cy="52" rx="25" ry="29" fill="#ffefd4"/><ellipse cx="78" cy="52" rx="25" ry="29" fill="#ffefd4"/><circle cx="43" cy="52" r="10" fill="#293c58"/><circle cx="77" cy="52" r="10" fill="#293c58"/><circle cx="46" cy="48" r="3" fill="white"/><circle cx="80" cy="48" r="3" fill="white"/><path fill="#f2a532" d="m52 67 8 13 8-13Z"/><path d="m39 95 6 3m10-3 6 3m10-3 6 3" stroke="#ffefd4" stroke-width="4" stroke-linecap="round"/></svg></div><h1 style="text-align:center">أهلًا بك في «حروفي»</h1>
   <p class="sub">نتعلّم الأحرف والحركات والأرقام بالألعاب، حتى نصل إلى القراءة.<br>سنسأل بضعة أسئلة قصيرة، ثم نبني خطة تناسب طفلك.</p>${dedicHTML()}
-  <div class="spacer"></div><button class="btn" onclick="onb()">لنبدأ</button>`);
+  <div class="spacer"></div><button class="btn" onclick="onb()">لنبدأ</button><button class="btn alt" onclick="basics()">ألوان وأشكال وأشياء</button>`);
 }
 
 // ====== أسئلة التعرف ======
@@ -375,9 +375,10 @@ function home(){
   <button class="btn" onclick="session()">ابدأ الجلسة</button>`:''}
   <button class="btn ${(lessons.length||nn!==undefined)?'alt':'or'}" onclick="session(true)">🎮 ألعاب ومراجعة${rd>=3?' وقراءة':''}</button>
   <div class="row" style="margin-top:10px"><button class="btn alt" style="margin:0" onclick="games()">🎮 الألعاب</button><button class="btn alt" style="margin:0" onclick="prizes()">🎁 جوائزي</button></div>
-  <h3 style="margin-top:22px">خريطة الأحرف (${k.done.length}/٢٨)</h3>
+  <button class="btn alt" onclick="basics()">عالمي الصغير: ألوان وأشكال وأشياء</button>
+  <h3 style="margin-top:22px">خريطة الأحرف (${k.done.length}/28)</h3>
   <div class="map">${L.map(x=>`<span class="${k.done.includes(x.c)?'d':lessons.includes(x.c)?'n':''}" onclick="${k.done.includes(x.c)?`explore('${x.c}')`:''}">${x.c}${k.done.includes(x.c)?`<small>${x.emoji}</small>`:''}</span>`).join('')}</div>
-  <h3 style="margin-top:16px">الأرقام (${k.nums.length}/١٠)</h3>
+  <h3 style="margin-top:16px">الأرقام (${k.nums.length}/10)</h3>
   <div class="map num">${[...'0123456789'].map(d=>`<span class="${k.nums.includes(d)?'d':d===nn?'n':''}">${d}</span>`).join('')}</div>
   <p class="small" style="text-align:center;margin-top:14px">اضغط على حرف ملوّن لتراه مرة ثانية. كل حرف تتعلمه يعطيك ملصقًا جديدًا.</p>
   <button class="btn alt" onclick="parent_()">📋 تقرير ولي الأمر</button>`);
@@ -390,7 +391,7 @@ function kids(){
 function parent_(){
   const k=kid(),miss=Object.entries(k.miss).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,6);
   show(`<div class="top"><button class="sp" onclick="home()">›</button><h3>تقرير ${k.name}</h3><span></span></div>
-  <div class="card"><p>الأحرف المتعلَّمة: <b>${k.done.length}</b> من ٢٨</p><p>الأرقام: <b>${k.nums.length}</b> من ١٠</p><p>كلمات يستطيع قراءتها الآن: <b>${readable(k.done).length}</b></p><p>عدد الجلسات: <b>${k.sessions}</b></p><p>النجوم: <b>${k.stars}</b></p></div>
+  <div class="card"><p>الأحرف المتعلَّمة: <b>${k.done.length}</b> من 28</p><p>الأرقام: <b>${k.nums.length}</b> من 10</p><p>كلمات يستطيع قراءتها الآن: <b>${readable(k.done).length}</b></p><p>عدد الجلسات: <b>${k.sessions}</b></p><p>النجوم: <b>${k.stars}</b></p></div>
   <div class="card"><div class="small">أكثر الأحرف تحتاج مراجعة</div><p>${miss.length?miss.map(m=>`<span class="pill w">${m[0]} (${m[1]})</span>`).join(''):'لا يوجد حتى الآن'}</p></div>
   <div class="card"><div class="small">سرعة الصوت</div><div class="row" style="margin-top:8px">${[[.5,'بطيء جدًا'],[.65,'بطيء'],[.85,'عادي']].map(r=>`<button class="btn ${RATE()===r[0]?'':'alt'}" style="margin:0;font-size:15px;padding:12px" onclick="S.rate=${r[0]};save();say('هذا حرف باء');parent_()">${r[1]}</button>`).join('')}</div></div>
   <div class="card"><div class="small">نطق الاسم</div><input type="text" id="sn" value="${k.say||k.name}" style="margin:8px 0"><div class="row"><button class="btn alt" style="margin:0" onclick="say($('#sn').value)">🔊 سماع</button><button class="btn" style="margin:0" onclick="kid().say=$('#sn').value.trim()===kid().name?'':$('#sn').value.trim();save();good()">حفظ</button></div></div>
@@ -799,6 +800,45 @@ function finish(){
   show(`<div class="spacer"></div><div class="mascot">🏆</div><h1 style="text-align:center">أحسنت يا ${k.name}!</h1>
   <p class="sub">ربحتَ ${SS.stars} ⭐ في هذه الجلسة.<br>${SS.lessons.length?`تعلّمتَ اليوم: <b style="font-size:26px">${SS.lessons.join(' ')}</b> وربحتَ ملصق ${stickers}<br>`:''}${SS.nn.length?`والرقم <b class="num" style="font-size:26px">${SS.nn.join(' ')}</b><br>`:''}${left?`بقي ${left} حرفًا. نراك غدًا!`:'أنهيتَ كل الأحرف!'}</p>
   <div class="spacer"></div><button class="btn or" onclick="chest()">🎁 افتح صندوق المكافأة</button><div class="row" style="margin-top:10px"><button class="btn alt" style="margin:0" onclick="games()">🎮 العب لعبة</button><button class="btn" style="margin:0" onclick="home()">الرئيسية</button></div>`);
+}
+
+
+// Basic vocabulary: original vector pictures, no remote image services.
+const BASIC_COLORS=[['أحمر','#e54646'],['أزرق','#3582df'],['أصفر','#f7d339'],['أخضر','#2caa6e'],['برتقالي','#f68c32'],['بنفسجي','#9b68c7']];
+const BASIC_SHAPES=[['دائرة','<circle cx="60" cy="60" r="39"/>'],['مربع','<rect x="22" y="22" width="76" height="76" rx="2"/>'],['مثلث','<path d="M60 16 108 102H12Z"/>'],['مستطيل','<rect x="10" y="32" width="100" height="56" rx="2"/>']];
+const BASIC_THINGS=[
+ ['كوب','<path d="M28 28h55v57q0 15-27 15T28 85Z" fill="#36b8a7"/><path d="M83 38h8q23 0 13 30-5 13-21 12" fill="none" stroke="#36b8a7" stroke-width="10"/><ellipse cx="55" cy="28" rx="27" ry="7" fill="#a9e4db"/>'],
+ ['كرة','<circle cx="60" cy="60" r="44" fill="#faac45"/><path d="M18 49q45 20 84 0M40 22q35 38 1 77M81 22q-35 38 0 77" fill="none" stroke="#fff2dc" stroke-width="7"/>'],
+ ['كتاب','<path d="M14 25q24-10 46 4 22-14 46-4v74q-26-10-46 1-20-11-46-1Z" fill="#6776ce"/><path d="M23 33q19-5 33 4v52q-16-7-33-1Zm74 0q-19-5-33 4v52q16-7 33-1Z" fill="#fff8e7"/><path d="M60 31v67" stroke="#344061" stroke-width="3"/>'],
+ ['قلم','<g transform="rotate(30 60 60)"><path d="M47 24h26v62L60 108 47 86Z" fill="#f6c847"/><path d="M47 24h26V13q-13-13-26 0Z" fill="#e6788b"/><path d="m47 86 13 22 13-22Z" fill="#edc49e"/><path d="m55 100 5 8 5-8Z" fill="#344061"/><path d="M59 26v56" stroke="#fff4c8" stroke-width="5"/></g>'],
+ ['كرسي','<rect x="25" y="14" width="70" height="50" rx="12" fill="#e6965b"/><path d="M24 65h74v14H24Z" fill="#b5683e"/><path d="M31 77v30m59-30v30" stroke="#945230" stroke-width="10"/>'],
+ ['بيت','<path d="M25 56h70v52H25Z" fill="#f7dba0"/><path d="m11 57 49-44 49 44Z" fill="#e98678"/><path d="M50 75h24v33H50Z" fill="#657cb0"/><rect x="31" y="68" width="14" height="17" rx="2" fill="#80cbdb"/>']
+];
+const bicon=(body)=>`<svg role="img" aria-hidden="true" viewBox="0 0 120 120" style="width:100%;height:100%;max-width:132px;max-height:132px">${body}</svg>`;
+function basicItems(cat){
+ if(cat==='colors')return BASIC_COLORS.map(([n,c])=>({n,p:bicon(`<circle cx="60" cy="60" r="43" fill="${c}" stroke="#293c58" stroke-width="2"/>`)}));
+ if(cat==='shapes')return BASIC_SHAPES.map(([n,d])=>({n,p:bicon(`<g fill="#4db9ab" stroke="#293c58" stroke-width="3">${d}</g>`)}));
+ return BASIC_THINGS.map(([n,d])=>({n,p:bicon(d)}));
+}
+const basicTitle=c=>({colors:'الألوان',shapes:'الأشكال',things:'أشياء من حولنا'})[c];
+function basics(){
+ show(`<div class="top"><button class="sp" onclick="kid()?home():welcome()">›</button><h2>عالمي الصغير</h2><span></span></div><p class="sub">نشاهد ونسمع، ثم نلعب. يمكنك إعادة الصوت في أي وقت.</p>${['colors','shapes','things'].map(c=>`<button class="opt" style="min-height:126px" onclick="basicLearn('${c}',0)"><span style="display:block;width:90px;height:90px">${basicItems(c)[0].p}</span><b>${basicTitle(c)}</b></button>`).join('')}<p class="small">نشاط قصير مع شخص كبير، دون اختبار قراءة.</p>`);
+ say('عالمي الصغير. نلعب بالألوان والأشكال وأشياء من حولنا');
+}
+function basicLearn(c,i){
+ const a=basicItems(c),x=a[i];
+ show(`<div class="top"><button class="sp" onclick="basics()">›</button><h3>${basicTitle(c)}</h3><span class="num">${i+1}/${a.length}</span></div><div class="spacer"></div><div class="say" style="min-height:160px;height:190px;display:flex;justify-content:center">${x.p}</div><h1 style="text-align:center">${x.n}</h1><button class="btn alt" onclick="say('${x.n}')">اسمع مرة ثانية</button><div class="spacer"></div><button class="btn" onclick="${i+1<a.length?`basicLearn('${c}',${i+1})`:`basicPlay('${c}')`}">${i+1<a.length?'التالي':'هيا نلعب'}</button>`);
+ setTimeout(()=>say(x.n),200);
+}
+let BQ=null;
+function basicPlay(c){BQ={c,q:sh(basicItems(c)).slice(0,5),i:0,score:0};basicQuestion()}
+function basicQuestion(){
+ const z=BQ;if(!z)return basics();
+ if(z.i>=z.q.length){const k=kid();if(k){k.stars+=z.score;save()}show(`<div class="spacer"></div><h1 style="text-align:center">أحسنت!</h1><p class="say">لعبنا وتعلّمنا ${basicTitle(z.c)}</p><p class="sub num">${z.score} / ${z.q.length}</p><div class="spacer"></div><button class="btn" onclick="basicPlay('${z.c}')">نلعب مرة ثانية</button><button class="btn alt" onclick="basics()">نشاط آخر</button>`);say('أحسنت!');return}
+ const x=z.q[z.i],opts=sh([x,...pick(basicItems(z.c).filter(a=>a.n!==x.n),2)]);let first=true,locked=false;
+ show(`<div class="top"><button class="sp" onclick="basics()">›</button><div class="bar"><i style="width:${z.i/z.q.length*100}%"></i></div></div><p class="say">اسمع واختر</p><button class="btn alt" onclick="say('${x.n}')">أعد الصوت</button><div class="spacer"></div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">${opts.map((o,j)=>`<button class="ch basicChoice" aria-label="الخيار ${j+1}" data-i="${j}" data-name="${o.n}" style="height:140px;padding:8px;display:flex;align-items:center;justify-content:center">${o.p}</button>`).join('')}</div><p id="bfeedback" class="sub" style="min-height:40px"></p><div class="spacer"></div>`);
+ document.querySelectorAll('.basicChoice').forEach(b=>b.onclick=()=>{if(locked)return;const o=opts[+b.dataset.i];if(o.n===x.n){locked=true;b.classList.add('ok');if(first)z.score++;good();$('#bfeedback').textContent='أحسنت! '+x.n;say(['أحسنت!',x.n]);setTimeout(()=>{z.i++;basicQuestion()},1500)}else{first=false;b.classList.add('no');$('#bfeedback').textContent='حاول مرة ثانية';say(['حاول مرة ثانية',x.n])}});
+ setTimeout(()=>say(['اسمع واختر',x.n]),200);
 }
 
 // ====== بوابة المالك: access.json يتحكم فيها (open | code | closed) ======
