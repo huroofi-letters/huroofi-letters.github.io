@@ -850,13 +850,22 @@ function colorLearn(i){
  show(`<div class="top"><button class="sp" onclick="colorPalette()">›</button><h3>الألوان</h3><span class="num">${i+1}/${a.length}</span></div><div class="spacer"></div><div class="say" style="min-height:160px;height:190px;display:flex;justify-content:center">${x.p}</div><h1 style="text-align:center">${x.n}</h1><p class="sub">${ex}</p><button class="btn alt" onclick="say(['${x.n}','${x.n}','${x.n}'])">اسمع مرة ثانية</button><button class="btn alt" onclick="repeatName('${x.n}')">قل مثلي</button><div class="spacer"></div><button class="btn" onclick="${i+1<a.length?`colorLearn(${i+1})`:'colorStories()'}">${i+1<a.length?'التالي':'قصص الألوان'}</button>`);
  setTimeout(()=>say([x.n,x.n,x.n,line]),200);
 }
+
+const STORY_VID=i=>`${i+1}-photo-story${i+1}.mp4`,STORY_IMG=i=>`${i+6}-story-img${i+1}.jpg`;
+function storyImg(i,sz){return `<img alt="" src="${STORY_IMG(i)}" style="width:100%;height:100%;object-fit:cover;border-radius:18px;max-width:${sz||230}px;max-height:${sz||230}px">`}
+function playStoryVideo(i){
+ say([]);try{speechSynthesis.cancel()}catch(e){}
+ const c=document.getElementById('storyCard');if(!c)return;c.style.height='auto';
+ c.innerHTML=`<video id="sv" controls playsinline autoplay poster="${STORY_IMG(i)}" src="${STORY_VID(i)}" style="width:100%;max-height:60vh;border-radius:18px;background:#000"></video>`;
+ const v=document.getElementById('sv');v.onplay=()=>duck(.01);v.onpause=v.onended=()=>duck(.07);
+}
 function colorStories(){
- show(`<div class="top"><button class="sp" onclick="colorPalette()">›</button><h3>قصص الألوان</h3><span></span></div><p class="sub">اختر قصة قصيرة واسمعها.</p>${COLOR_STORIES.map((s,i)=>`<button class="opt" style="min-height:96px" onclick="colorStory(${i})"><span style="display:block;width:76px;height:76px">${sceneSvg(i)}</span><b>${s[0]}</b></button>`).join('')}`);
+ show(`<div class="top"><button class="sp" onclick="colorPalette()">›</button><h3>قصص الألوان</h3><span></span></div><p class="sub">اختر قصة قصيرة واسمعها.</p>${COLOR_STORIES.map((s,i)=>`<button class="opt" style="min-height:96px" onclick="colorStory(${i})"><span style="display:block;width:76px;height:76px">${storyImg(i,76)}</span><b>${s[0]}</b></button>`).join('')}`);
  say('قصص الألوان');
 }
 function colorStory(i){
  const s=COLOR_STORIES[i];
- show(`<div class="top"><button class="sp" onclick="colorStories()">›</button><h3>${s[0]}</h3><span></span></div><div class="say" style="display:flex;justify-content:center;height:230px">${sceneSvg(i)}</div><div class="card" style="font-size:20px;line-height:1.9">${s[1].map(t=>`<div>${t}</div>`).join('')}</div><button class="btn" onclick="say([${JSON.stringify(s[0])},...COLOR_STORIES[${i}][1]])">اسمع القصة</button><button class="btn alt" onclick="colorStory(${(i+1)%COLOR_STORIES.length})">القصة التالية</button>`);
+ show(`<div class="top"><button class="sp" onclick="colorStories()">›</button><h3>${s[0]}</h3><span></span></div><div class="say" id="storyCard" style="display:flex;justify-content:center;height:230px">${storyImg(i,230)}</div><div class="card" style="font-size:20px;line-height:1.9">${s[1].map(t=>`<div>${t}</div>`).join('')}</div><button class="btn" onclick="say([${JSON.stringify(s[0])},...COLOR_STORIES[${i}][1]])">اسمع القصة</button><button class="btn alt" onclick="playStoryVideo(${i})">شاهد الفيديو</button><button class="btn alt" onclick="colorStory(${(i+1)%COLOR_STORIES.length})">القصة التالية</button><p class="small">الصور: ويكيميديا كومنز (CC0). <a href="11-photo-credits.txt" target="_blank">المصادر</a></p>`);
  setTimeout(()=>say([s[0],...s[1]]),250);
 }
 (function loadColorAud(){fetch('4-4-color-audio.json').then(r=>r.json()).then(j=>{const m=()=>{if(typeof AUD!=='undefined'&&Object.keys(AUD).length>300)Object.assign(AUD,j);else setTimeout(m,400)};m()}).catch(()=>{})})();
