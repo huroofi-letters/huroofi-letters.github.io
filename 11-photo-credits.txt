@@ -1,0 +1,41 @@
+Photo credits for the color stories. All photos from Wikimedia Commons, license shown by Commons for each file. Cropped and resized only.
+
+Story 1 apples: Tree with red apples in Barkedal 4.jpg
+  Author: W.carter
+  License: CC0 http://creativecommons.org/publicdomain/zero/1.0/deed.en
+  Source: https://commons.wikimedia.org/wiki/File:Tree_with_red_apples_in_Barkedal_4.jpg
+
+Story 2 sun: The Sun behind some Trees.jpg
+  Author: TheUltimateGrass
+  License: CC0 http://creativecommons.org/publicdomain/zero/1.0/deed.en
+  Source: https://commons.wikimedia.org/wiki/File:The_Sun_behind_some_Trees.jpg
+
+Story 2 green leaf: Green leaf with sunlight.jpg
+  Author: Joselodos
+  License: CC0 http://creativecommons.org/publicdomain/zero/1.0/deed.en
+  Source: https://commons.wikimedia.org/wiki/File:Green_leaf_with_sunlight.jpg
+
+Story 3 sea: Calm sea, San Antonio, Ibiza, panoramic.jpg
+  Author: Joselodos
+  License: CC0 http://creativecommons.org/publicdomain/zero/1.0/deed.en
+  Source: https://commons.wikimedia.org/wiki/File:Calm_sea,_San_Antonio,_Ibiza,_panoramic.jpg
+
+Story 4 rainbow: Double rainbow on the big island.jpg
+  Author: Jdszekeres
+  License: CC0 http://creativecommons.org/publicdomain/zero/1.0/deed.en
+  Source: https://commons.wikimedia.org/wiki/File:Double_rainbow_on_the_big_island.jpg
+
+Story 4 rainbow (second photo): Rainbow over Brighton 2025-09-11.jpg
+  Author: Andy Li
+  License: CC0 http://creativecommons.org/publicdomain/zero/1.0/deed.en
+  Source: https://commons.wikimedia.org/wiki/File:Rainbow_over_Brighton_2025-09-11.jpg
+
+Story 5 moon: Full moon on night sky.jpg
+  Author: Crefollet
+  License: CC0 http://creativecommons.org/publicdomain/zero/1.0/deed.en
+  Source: https://commons.wikimedia.org/wiki/File:Full_moon_on_night_sky.jpg
+
+Story 5 moon (third crop): Full moon at night seen from Berlin-Spandau 2020-04-07 01.jpg
+  Author: Leonhard Lenz
+  License: CC0 http://creativecommons.org/publicdomain/zero/1.0/deed.en
+  Source: https://commons.wikimedia.org/wiki/File:Full_moon_at_night_seen_from_Berlin-Spandau_2020-04-07_01.jpg
