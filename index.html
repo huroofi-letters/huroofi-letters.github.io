@@ -376,6 +376,7 @@ function home(){
   <button class="btn" onclick="session()">ابدأ الجلسة</button>`:''}
   <button class="btn ${(lessons.length||nn!==undefined)?'alt':'or'}" onclick="session(true)">🎮 ألعاب ومراجعة${rd>=3?' وقراءة':''}</button>
   <div class="row" style="margin-top:10px"><button class="btn alt" style="margin:0" onclick="games()">🎮 الألعاب</button><button class="btn alt" style="margin:0" onclick="prizes()">🎁 جوائزي</button></div>
+  <button class="btn" style="background:linear-gradient(135deg,#8b5cf6,#ec4899);box-shadow:0 5px 0 #6d28d9" onclick="lab()">🔍👂🧺 ورشة الأحرف: بصر وسمع وتصنيف</button>
   <button class="btn alt" onclick="basics()">عالمي الصغير: ألوان وأشكال وأشياء</button>
   <h3 style="margin-top:22px">خريطة الأحرف (${k.done.length}/28)</h3>
   <div class="map">${L.map(x=>`<span class="${k.done.includes(x.c)?'d':lessons.includes(x.c)?'n':''}" onclick="${k.done.includes(x.c)?`explore('${x.c}')`:''}">${x.c}${k.done.includes(x.c)?`<small>${x.emoji}</small>`:''}</span>`).join('')}</div>
@@ -704,6 +705,7 @@ function games(){
   <div class="mascot" style="margin-top:6px">🎮</div>
   <button class="opt" ${mem?`onclick="memoryGame()"`:''}><span class="e">${mem?'🧠':'🔒'}</span>لعبة الذاكرة — طابق ${readable(k.done).length>=4?'الكلمة أو الحرف':'الحرف'} مع صورته${mem?'':` <span class="small">(تُفتح بعد ٤ أحرف)</span>`}</button>
   <button class="opt" ${bal?`onclick="balloonGame()"`:''}><span class="e">${bal?'🎈':'🔒'}</span>فرقعة البالونات — أحرف ومقاطع وأرقام${bal?'':` <span class="small">(تُفتح بعد أول حرف)</span>`}</button>
+  <button class="opt" onclick="lab()"><span class="e">🔍</span>ورشة الأحرف — تمييز بصري وسمعي وتصنيف</button>
   <p class="sub">كل لعبة تتدرّب على ما تعلّمه ${k.name}. العبوا كما تشاءون!</p>`);
 }
 function memoryGame(){
@@ -944,5 +946,6 @@ function gateScreen(msg,withCode,cfg){
   start();
 })();
 </script>
+<script src="2-lab.js"></script>
 </body>
  </html>
