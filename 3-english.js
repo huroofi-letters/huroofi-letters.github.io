@@ -26,7 +26,7 @@ let H={known:{},lv:{},stk:[]};
 try{const j=JSON.parse(localStorage.getItem(KEY)||'null');if(j&&typeof j==='object')H=Object.assign(H,j)}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(H))}catch(e){}};
 let HEA=null,hLoading=false,hTok=0,hCur=null;
-function hLoad(cb){if(HEA)return cb&&cb();if(hLoading){setTimeout(()=>hLoad(cb),400);return}hLoading=true;Promise.all([fetch('ENAUD').then(r=>r.json()),fetch('ENABC').then(r=>r.json()).catch(()=>({}))]).then(([j,d])=>{HEA=Object.assign(j,d);hLoading=false;cb&&cb()}).catch(()=>{hLoading=false;HEA={};cb&&cb()})}
+function hLoad(cb){if(HEA)return cb&&cb();if(hLoading){setTimeout(()=>hLoad(cb),400);return}hLoading=true;Promise.all([fetch('1-en-audio.json').then(r=>r.json()),fetch('2-en-abc-audio.json').then(r=>r.json()).catch(()=>({}))]).then(([j,d])=>{HEA=Object.assign(j,d);hLoading=false;cb&&cb()}).catch(()=>{hLoading=false;HEA={};cb&&cb()})}
 function hStop(){hTok++;try{hCur&&hCur.pause()}catch(e){}if('speechSynthesis' in window)speechSynthesis.cancel()}
 // يشغّل مقاطع صوتية مولّدة فقط (عبرية وعربية). لا نستخدم صوت الجهاز للعبرية أبدًا.
 function hSay(items){hStop();const tok=hTok;const list=(Array.isArray(items)?items:[items]).filter(Boolean);
