@@ -381,6 +381,7 @@ function home(){
   <button class="btn ${(lessons.length||nn!==undefined)?'alt':'or'}" onclick="session(true)">🎮 ألعاب ومراجعة${rd>=3?' وقراءة':''}</button>
   <div class="row" style="margin-top:10px"><button class="btn alt" style="margin:0" onclick="games()">🎮 الألعاب</button><button class="btn alt" style="margin:0" onclick="prizes()">🎁 جوائزي</button></div>
   <button class="btn" style="background:linear-gradient(135deg,#8b5cf6,#ec4899);box-shadow:0 5px 0 #6d28d9" onclick="lab()">🔍👂🧺 ورشة الأحرف: بصر وسمع وتصنيف</button>
+  <button class="btn" style="background:linear-gradient(135deg,#0ea5e9,#2563eb);box-shadow:0 5px 0 #1d4ed8" onclick="he()">עברית 🔊 العبرية للصف الأول</button>
   <button class="btn alt" onclick="basics()">عالمي الصغير: ألوان وأشكال وأشياء</button>
   <h3 style="margin-top:22px">خريطة الأحرف (${k.done.length}/28)</h3>
   <div class="map">${L.map(x=>`<span class="${k.done.includes(x.c)?'d':lessons.includes(x.c)?'n':''}" onclick="${k.done.includes(x.c)?`explore('${x.c}')`:''}">${x.c}${k.done.includes(x.c)?`<small>${x.emoji}</small>`:''}</span>`).join('')}</div>
@@ -951,6 +952,6 @@ function gateScreen(msg,withCode,cfg){
   start();
 })();
 </script>
-<script src="2-lab.js"></script>
+<script src="2-lab.js"></script><script src="2-hebrew.js"></script>
 </body>
  </html>
