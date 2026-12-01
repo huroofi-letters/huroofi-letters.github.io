@@ -227,25 +227,10 @@ const DEDICATION='';
 const dedicHTML=()=>DEDICATION?`<div class="card" style="text-align:center;margin-top:12px"><div class="small">إهداء</div><p style="font-size:19px;font-weight:700;margin:6px 0">${DEDICATION}</p></div>`:'';
 function welcome(){
   show(`<div class="spacer"></div><div class="mascot"><svg aria-label="بومة حروفي" role="img" viewBox="0 0 120 112" style="width:84px;height:80px;vertical-align:middle"><path fill="#0d9488" d="M17 12 37 25Q60 13 83 25L103 12 98 49Q113 103 60 108 7 103 22 49Z"/><ellipse cx="42" cy="52" rx="25" ry="29" fill="#ffefd4"/><ellipse cx="78" cy="52" rx="25" ry="29" fill="#ffefd4"/><circle cx="43" cy="52" r="10" fill="#293c58"/><circle cx="77" cy="52" r="10" fill="#293c58"/><circle cx="46" cy="48" r="3" fill="white"/><circle cx="80" cy="48" r="3" fill="white"/><path fill="#f2a532" d="m52 67 8 13 8-13Z"/><path d="m39 95 6 3m10-3 6 3m10-3 6 3" stroke="#ffefd4" stroke-width="4" stroke-linecap="round"/></svg></div><h1 style="text-align:center">أهلًا بك في «حروفي»</h1>
-  <p class="sub">نتعلّم الأحرف والحركات والأرقام بالألعاب، حتى نصل إلى القراءة.<br>نتعلّم ونلعب أول شي. بدون اختبار.</p>${dedicHTML()}
-  <div class="spacer"></div><button class="btn" onclick="quickName()">نبدأ باللعب الآن</button><button class="btn alt" onclick="basics()">ألوان وأشكال وأشياء</button><button class="btn alt" onclick="onb()">أسئلة اختيارية لولي الأمر</button>`);
+  <p class="sub">نتعلّم الأحرف والحركات والأرقام بالألعاب، حتى نصل إلى القراءة.<br>نلعب ونتعلّم، وبسؤال قصير نعرف من وين نبدأ.</p>${dedicHTML()}
+  <div class="spacer"></div><button class="btn" onclick="onb()">لنبدأ</button><button class="btn alt" onclick="basics()">ألوان وأشكال وأشياء</button>`);
 }
 
-// ====== بداية سريعة بلا أسئلة ولا اختبار ======
-function quickName(){
-  show(`<div class="top"><button class="sp" onclick="welcome()">›</button><span></span></div><div class="say">ما اسم الطفل؟</div>
-  <input type="text" id="qn" placeholder="الاسم" oninput="$('#qx').disabled=!this.value.trim()"><div class="spacer"></div>
-  <button class="btn" id="qx" disabled onclick="quickGo($('#qn').value.trim())">نلعب</button>
-  <p class="small" style="text-align:center">لا أسئلة ولا اختبار. نبدأ بالحرف الأول ونتعلّم باللعب.</p>`);
-  setTimeout(()=>say('ما اسم الطفل؟'),300);
-}
-function quickGo(n){
-  if(!n)return;
-  const d={name:n,age:'5',who:'👨‍👩‍👧',known:'🌱',obstacle:'',reads:'🚫',feel:'🙂',minutes:'10'};
-  const k={id:'k'+Date.now(),name:n,age:d.age,who:d.who,known:d.known,obstacle:'',reads:d.reads,feel:d.feel,minutes:d.minutes,say:'',know:[],weak:[],done:[],nums:[],stars:0,miss:{},sessions:0,seen:[],quick:true};
-  k.plan=buildPlan(d,[]);S.kids.push(k);S.cur=k.id;save();home();
-}
-function onbFor(id){const k=S.kids.find(x=>x.id===id);draft={rid:id,name:k?k.name:''};qStep(2)}
 // ====== أسئلة التعرف ======
 const Q=[
  {k:'who',t:'من يستخدم التطبيق الآن؟',o:[['👨‍👩‍👧','ولي أمر يجلس مع طفله'],['👩‍🏫','معلّم أو معلّمة'],['🧒','الطفل بنفسه']]},
@@ -262,7 +247,7 @@ let draft={};
 function onb(){draft={};qStep(0)}
 function qStep(i){
   const q=Q[i];
-  if(!q){chk={list:[],i:0,ok:[],bad:[],nok:[],nbad:[]};return summary()}
+  if(!q)return check();
   if(q.special){
     const nm=draft.name;
     show(`<div class="top"><button class="sp" onclick="qStep(${i-1})">›</button><div class="bar"><i style="width:${(i+1)/(Q.length+2)*100}%"></i></div></div><div class="mascot" style="margin-top:8px"><svg aria-label="بومة حروفي" role="img" viewBox="0 0 120 112" style="width:84px;height:80px;vertical-align:middle"><path fill="#0d9488" d="M17 12 37 25Q60 13 83 25L103 12 98 49Q113 103 60 108 7 103 22 49Z"/><ellipse cx="42" cy="52" rx="25" ry="29" fill="#ffefd4"/><ellipse cx="78" cy="52" rx="25" ry="29" fill="#ffefd4"/><circle cx="43" cy="52" r="10" fill="#293c58"/><circle cx="77" cy="52" r="10" fill="#293c58"/><circle cx="46" cy="48" r="3" fill="white"/><circle cx="80" cy="48" r="3" fill="white"/><path fill="#f2a532" d="m52 67 8 13 8-13Z"/><path d="m39 95 6 3m10-3 6 3m10-3 6 3" stroke="#ffefd4" stroke-width="4" stroke-linecap="round"/></svg></div>
@@ -288,10 +273,10 @@ function qStep(i){
 // فحص قصير: أحرف وأرقام
 let chk=null;
 function check(){
-  const pool=['ا','ب','ج','س','م','و','ك','ع','ف','ن','ر','ه'];
-  const n=draft.known==='🌱'?3:5;
-  chk={list:[...pick(pool,n),...pick(['#1','#2','#3','#4','#5','#6','#7','#8','#9'],3)],i:0,ok:[],bad:[],nok:[],nbad:[]};
-  show(`<div class="spacer"></div><div class="mascot"><svg aria-label="بومة حروفي" role="img" viewBox="0 0 120 112" style="width:84px;height:80px;vertical-align:middle"><path fill="#0d9488" d="M17 12 37 25Q60 13 83 25L103 12 98 49Q113 103 60 108 7 103 22 49Z"/><ellipse cx="42" cy="52" rx="25" ry="29" fill="#ffefd4"/><ellipse cx="78" cy="52" rx="25" ry="29" fill="#ffefd4"/><circle cx="43" cy="52" r="10" fill="#293c58"/><circle cx="77" cy="52" r="10" fill="#293c58"/><circle cx="46" cy="48" r="3" fill="white"/><circle cx="80" cy="48" r="3" fill="white"/><path fill="#f2a532" d="m52 67 8 13 8-13Z"/><path d="m39 95 6 3m10-3 6 3m10-3 6 3" stroke="#ffefd4" stroke-width="4" stroke-linecap="round"/></svg></div><div class="say">الآن دور ${draft.name}</div><p class="sub">أعطِ الجهاز للطفل. سنسمع حرفًا أو رقمًا ونختار شكله.<br>إذا لم يعرف يضغط «لا أعرف»، ولا بأس بذلك.</p><div class="spacer"></div><button class="btn" onclick="chkQ()">هيا</button>`);
+  const pool=L.map(x=>x.c);
+  const n=draft.known==='🌱'?6:draft.known==='🌿'?10:14;
+  chk={list:[...pick(pool,n),...pick(['#1','#2','#3','#4','#5','#6','#7','#8','#9'],5)],i:0,ok:[],bad:[],nok:[],nbad:[]};
+  show(`<div class="spacer"></div><div class="mascot"><svg aria-label="بومة حروفي" role="img" viewBox="0 0 120 112" style="width:84px;height:80px;vertical-align:middle"><path fill="#0d9488" d="M17 12 37 25Q60 13 83 25L103 12 98 49Q113 103 60 108 7 103 22 49Z"/><ellipse cx="42" cy="52" rx="25" ry="29" fill="#ffefd4"/><ellipse cx="78" cy="52" rx="25" ry="29" fill="#ffefd4"/><circle cx="43" cy="52" r="10" fill="#293c58"/><circle cx="77" cy="52" r="10" fill="#293c58"/><circle cx="46" cy="48" r="3" fill="white"/><circle cx="80" cy="48" r="3" fill="white"/><path fill="#f2a532" d="m52 67 8 13 8-13Z"/><path d="m39 95 6 3m10-3 6 3m10-3 6 3" stroke="#ffefd4" stroke-width="4" stroke-linecap="round"/></svg></div><div class="say">هيا نلعب لعبة الاستماع، يا ${draft.name}</div><p class="sub">أعطِ الجهاز للطفل. نسمع حرفًا أو رقمًا ونختار شكله.<br>إذا لم يعرف يضغط «لا أعرف»، ولا بأس بذلك.</p><div class="spacer"></div><button class="btn" onclick="chkQ()">هيا نلعب</button>`);
 }
 function chkQ(){
   if(chk.i>=chk.list.length)return summary();
@@ -299,12 +284,16 @@ function chkQ(){
   const d=isN?c.slice(1):null;
   const opts=isN?sh([d,...pick('0123456789'.split('').filter(x=>x!==d),2)]):sh([c,...pick(L.filter(x=>x.c!==c).map(x=>x.c),2)]);
   const nm=isN?DIGN[+d]:byC[c].name;
+  const tot=chk.list.length,stars='⭐'.repeat(chk.i)+'☆'.repeat(tot-chk.i);
   show(`<div class="top"><div class="bar"><i style="width:${(Q.length+1+chk.i/chk.list.length)/(Q.length+2)*100}%"></i></div></div>
+  <div style="text-align:center;font-size:${tot>14?15:19}px;letter-spacing:2px;margin:4px 0;line-height:1.5">${stars}</div>
   <div class="say">اسمع ثم اختر ${isN?'الرقم':'الحرف'} <button class="sp" onclick="say(['اسمع ثم اختر ${isN?'الرقم':'الحرف'}','${nm}'])">🔊</button></div>
   <div class="grid4">${opts.map(o=>`<button class="ch ${isN?'num':''}" onclick="chkA('${c}','${isN?'#'+o:o}')">${o}</button>`).join('')}</div>
-  <button class="btn alt" onclick="chkA('${c}','?')">لا أعرف</button>`);
+  <button class="btn alt" onclick="chkA('${c}','?')">لا أعرف</button>
+  <button class="btn alt" style="opacity:.8" onclick="chkBreak()">☕ استراحة</button>`);
   setTimeout(()=>say(['اسمع ثم اختر '+(isN?'الرقم':'الحرف'),nm]),300);
 }
+function chkBreak(){show(`<div class="spacer"></div><div class="say">خذ راحتك ☕</div><p class="sub">نكمل لما تكون جاهزًا. لا يوجد وقت محدد.</p><div class="spacer"></div><button class="btn" onclick="chkQ()">نكمل اللعب</button>`)}
 function chkA(c,a){
   const ok=a===c;
   if(c[0]==='#')(ok?chk.nok:chk.nbad).push(c.slice(1));else(ok?chk.ok:chk.bad).push(c);
@@ -357,10 +346,14 @@ function summary(){
     say:(draft.say&&draft.say!==draft.name)?draft.say:'',know:chk.ok,weak:chk.bad,done:[...chk.ok],nums:[...chk.nok],stars:0,miss:{},sessions:0,seen:[]};
   chk.bad.forEach(c=>k.miss[c]=1);
   k.plan=buildPlan(draft,chk.ok);
-  if(draft.rid){const o=S.kids.find(x=>x.id===draft.rid);if(o){['stars','miss','sessions','seen','done','nums','know','weak'].forEach(f=>{if(o[f]!==undefined)k[f]=o[f]});S.kids=S.kids.filter(x=>x.id!==draft.rid)}}
   S.kids.push(k);S.cur=k.id;save();
   const p=k.plan;
   show(`<div class="mascot"><svg aria-label="بومة حروفي" role="img" viewBox="0 0 120 112" style="width:84px;height:80px;vertical-align:middle"><path fill="#0d9488" d="M17 12 37 25Q60 13 83 25L103 12 98 49Q113 103 60 108 7 103 22 49Z"/><ellipse cx="42" cy="52" rx="25" ry="29" fill="#ffefd4"/><ellipse cx="78" cy="52" rx="25" ry="29" fill="#ffefd4"/><circle cx="43" cy="52" r="10" fill="#293c58"/><circle cx="77" cy="52" r="10" fill="#293c58"/><circle cx="46" cy="48" r="3" fill="white"/><circle cx="80" cy="48" r="3" fill="white"/><path fill="#f2a532" d="m52 67 8 13 8-13Z"/><path d="m39 95 6 3m10-3 6 3m10-3 6 3" stroke="#ffefd4" stroke-width="4" stroke-linecap="round"/></svg></div><div class="say">هذه خطة ${k.name}</div>
+  <div class="card"><div class="small">من الفحص القصير</div>
+    <p>أحرف يعرفها: ${chk.ok.length?chk.ok.map(c=>`<span class="pill">${c}</span>`).join(''):'لم يعرف حرفًا بعد'}</p>
+    ${chk.bad.length?`<p>سنركّز على: ${chk.bad.map(c=>`<span class="pill w">${c}</span>`).join('')}</p>`:''}
+    <p>أرقام يعرفها: ${chk.nok.length?chk.nok.map(c=>`<span class="pill num">${c}</span>`).join(''):'لم يعرف رقمًا بعد'}</p>
+  </div>
   <div class="card"><div class="small">الخطة</div>
    <p style="margin:6px 0"><b>${p.order.length}</b> حرفًا جديدًا، حوالي <b>${p.weeks}</b> أسبوعًا (5 أيام في الأسبوع، ${draft.minutes} دقائق يوميًا). هذا تقدير ويتغيّر حسب أداء الطفل.</p>
    ${planText(k).map(x=>`<p style="margin:6px 0">• ${x}</p>`).join('')}
@@ -394,7 +387,6 @@ function home(){
   <h3 style="margin-top:16px">الأرقام (${k.nums.length}/10)</h3>
   <div class="map num">${[...'0123456789'].map(d=>`<span class="${k.nums.includes(d)?'d':d===nn?'n':''}">${d}</span>`).join('')}</div>
   <p class="small" style="text-align:center;margin-top:14px">اضغط على حرف ملوّن لتراه مرة ثانية. كل حرف تتعلمه يعطيك ملصقًا جديدًا.</p>
-  ${k.quick?`<button class="btn alt" onclick="onbFor('${k.id}')">أسئلة اختيارية لولي الأمر لضبط الخطة</button>`:''}
   <button class="btn alt" onclick="parent_()">📋 تقرير ولي الأمر</button>`);
 }
 function kids(){
@@ -944,7 +936,7 @@ function animalQuestion(n){
 async function sha(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 function gateScreen(msg,withCode,cfg){
   show(`<div class="spacer"></div><div class="mascot"><svg aria-label="مغلق" role="img" viewBox="0 0 80 90" style="width:70px;height:78px"><rect x="13" y="38" width="54" height="45" rx="12" fill="#293c58"/><path d="M25 39V25a15 15 0 0 1 30 0v14" fill="none" stroke="#293c58" stroke-width="9"/><circle cx="40" cy="57" r="6" fill="#fff2dc"/><path d="M40 60v9" stroke="#fff2dc" stroke-width="5" stroke-linecap="round"/></svg></div><h2 style="text-align:center">${msg}</h2>${withCode?`<input type="text" id="gc" inputmode="text" dir="ltr" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="رمز الدخول" style="margin:12px 0"><button class="btn" id="gb">دخول</button><p class="sub" id="gm">&nbsp;</p>`:''}<div class="spacer"></div>`);
-  if(withCode)$('#gb').onclick=async()=>{const raw=$('#gc').value.normalize('NFKC').replace(/[\s\u200b-\u200f\ufeff\u202a-\u202e\u2066-\u2069]/g,'').replace(/[0-9]/g,c=>String(c.charCodeAt(0)-1632)).replace(/[0-9]/g,c=>String(c.charCodeAt(0)-1776));const h=await sha(raw);if(h===cfg.hash){try{localStorage.setItem('huroofi_gate',cfg.hash)}catch(e){}start()}else $('#gm').textContent='الرمز غير صحيح. انتبه للأحرف الكبيرة والصغيرة واستخدم لوحة المفاتيح الإنجليزية'}
+  if(withCode)$('#gb').onclick=async()=>{const raw=$('#gc').value.normalize('NFKC').replace(/[\s\u200b-\u200f\ufeff\u202a-\u202e\u2066-\u2069]/g,'').replace(/[٠-٩]/g,c=>String(c.charCodeAt(0)-1632)).replace(/[۰-۹]/g,c=>String(c.charCodeAt(0)-1776));const h=await sha(raw);if(h===cfg.hash){try{localStorage.setItem('huroofi_gate',cfg.hash)}catch(e){}start()}else $('#gm').textContent='الرمز غير صحيح. انتبه للأحرف الكبيرة والصغيرة واستخدم لوحة المفاتيح الإنجليزية'}
   if(withCode)$('#gc').onkeydown=e=>{if(e.key==='Enter')$('#gb').click()};
 }
 (async function gate(){
