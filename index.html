@@ -813,7 +813,8 @@ function finish(){
 
 // Basic vocabulary: original vector pictures, no remote image services.
 const BASIC_COLORS=[['أحمر','#e54646'],['أزرق','#3582df'],['أصفر','#f7d339'],['أخضر','#2caa6e'],['برتقالي','#f68c32'],['بنفسجي','#9b68c7'],['وردي','#ed91b8'],['بني','#986541'],['أسود','#252b35'],['أبيض','#ffffff'],['رمادي','#9299a1'],['أزرق فاتح','#8ed4f2']];
-const BASIC_SHAPES=[['دائرة','<circle cx="60" cy="60" r="39"/>'],['مربع','<rect x="22" y="22" width="76" height="76" rx="2"/>'],['مثلث','<path d="M60 16 108 102H12Z"/>'],['مستطيل','<rect x="10" y="32" width="100" height="56" rx="2"/>']];
+const BASIC_SHAPES=[['دائرة','<circle cx="60" cy="60" r="39"/>'],['مربع','<rect x="22" y="22" width="76" height="76" rx="2"/>'],['مثلث','<path d="M60 16 108 102H12Z"/>'],['مستطيل','<rect x="10" y="32" width="100" height="56" rx="2"/>'],['قلب','<path d="M60 106C14 70 10 34 34 22 48 16 57 24 60 34 63 24 72 16 86 22 110 34 106 70 60 106Z"/>'],['بيضوي','<ellipse cx="60" cy="60" rx="50" ry="33"/>']];
+const BASIC_LINES=[['خط مستقيم','<path d="M16 88 104 34"/>'],['خط عمودي','<path d="M60 10v100"/>'],['خط أفقي','<path d="M10 60h100"/>'],['خط منحني','<path d="M10 84C30 20 50 20 60 60S90 100 110 36"/>'],['خط منكسر','<path d="M10 88 36 32 62 88 88 32 110 70"/>']];
 const BASIC_THINGS=[
  ['كوب','<path d="M28 28h55v57q0 15-27 15T28 85Z" fill="#36b8a7"/><path d="M83 38h8q23 0 13 30-5 13-21 12" fill="none" stroke="#36b8a7" stroke-width="10"/><ellipse cx="55" cy="28" rx="27" ry="7" fill="#a9e4db"/>'],
  ['كرة','<circle cx="60" cy="60" r="44" fill="#faac45"/><path d="M18 49q45 20 84 0M40 22q35 38 1 77M81 22q-35 38 0 77" fill="none" stroke="#fff2dc" stroke-width="7"/>'],
@@ -826,12 +827,13 @@ const bicon=(body)=>`<svg role="img" aria-hidden="true" viewBox="0 0 120 120" st
 function basicItems(cat){
  if(cat==='animals')return ANIMALS.map(a=>({n:a.n,p:bicon(a.d)}));
  if(cat==='colors')return BASIC_COLORS.map(([n,c])=>({n,p:bicon(`<circle cx="60" cy="60" r="43" fill="${c}" stroke="#293c58" stroke-width="2"/>`)}));
+ if(cat==='lines')return BASIC_LINES.map(([n,d])=>({n,p:bicon(`<g fill="none" stroke="#293c58" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">${d}</g>`)}));
  if(cat==='shapes')return BASIC_SHAPES.map(([n,d])=>({n,p:bicon(`<g fill="#4db9ab" stroke="#293c58" stroke-width="3">${d}</g>`)}));
  return BASIC_THINGS.map(([n,d])=>({n,p:bicon(d)}));
 }
-const basicTitle=c=>({colors:'الألوان',shapes:'الأشكال',things:'أشياء من حولنا',animals:'الحيوانات وأصواتها'})[c];
+const basicTitle=c=>({colors:'الألوان',shapes:'الأشكال',lines:'الخطوط',things:'أشياء من حولنا',animals:'الحيوانات وأصواتها'})[c];
 function basics(){
- show(`<div class="top"><button class="sp" onclick="kid()?home():welcome()">›</button><h2>عالمي الصغير</h2><span></span></div><p class="sub">نشاهد ونسمع، ثم نلعب. يمكنك إعادة الصوت في أي وقت.</p>${['colors','shapes','things','animals'].map(c=>`<button class="opt" style="min-height:126px" onclick="${c==='animals'?'animalHome()':c==='colors'?'colorPalette()':`basicLearn('${c}',0)`}"><span style="display:block;width:90px;height:90px">${basicItems(c)[0].p}</span><b>${basicTitle(c)}</b></button>`).join('')}<p class="small">نشاط قصير مع شخص كبير، دون اختبار قراءة.</p>`);
+ show(`<div class="top"><button class="sp" onclick="kid()?home():welcome()">›</button><h2>عالمي الصغير</h2><span></span></div><p class="sub">نشاهد ونسمع، ثم نلعب. يمكنك إعادة الصوت في أي وقت.</p>${['colors','shapes','lines','things','animals'].map(c=>`<button class="opt" style="min-height:126px" onclick="${c==='animals'?'animalHome()':c==='colors'?'colorPalette()':`basicLearn('${c}',0)`}"><span style="display:block;width:90px;height:90px">${basicItems(c)[0].p}</span><b>${basicTitle(c)}</b></button>`).join('')}<p class="small">نشاط قصير مع شخص كبير، دون اختبار قراءة.</p>`);
  say('عالمي الصغير. نلعب بالألوان والأشكال وأشياء من حولنا');
 }
 let repeatTimer=null;
@@ -876,6 +878,7 @@ function colorStory(i){
  show(`<div class="top"><button class="sp" onclick="colorStories()">›</button><h3>${s[0]}</h3><span></span></div><div class="say" id="storyCard" style="display:flex;justify-content:center;height:230px">${storyImg(i,230)}</div><div class="card" style="font-size:20px;line-height:1.9">${s[1].map(t=>`<div>${t}</div>`).join('')}</div><button class="btn" onclick="say([${JSON.stringify(s[0])},...COLOR_STORIES[${i}][1]])">اسمع القصة</button><button class="btn alt" onclick="playStoryVideo(${i})">شاهد الفيديو</button><a class="btn alt" style="display:block;text-align:center;text-decoration:none" href="https://www.youtube.com/shorts/${STORY_YT[i]}" target="_blank" rel="noopener">شاهد على يوتيوب (مع شخص كبير)</a><button class="btn alt" onclick="colorStory(${(i+1)%COLOR_STORIES.length})">القصة التالية</button><p class="small">الصور: ويكيميديا كومنز (CC0). <a href="11-photo-credits.txt" target="_blank">المصادر</a></p>`);
  setTimeout(()=>say([s[0],...s[1]]),250);
 }
+(function loadLinesAud(){fetch('2-lines-audio.json').then(r=>r.json()).then(j=>{const m=()=>{if(typeof AUD!=='undefined'&&Object.keys(AUD).length>300)Object.assign(AUD,j);else setTimeout(m,400)};m()}).catch(()=>{})})();
 (function loadColorAud(){fetch('4-4-color-audio.json').then(r=>r.json()).then(j=>{const m=()=>{if(typeof AUD!=='undefined'&&Object.keys(AUD).length>300)Object.assign(AUD,j);else setTimeout(m,400)};m()}).catch(()=>{})})();
 
 let songA=null;
