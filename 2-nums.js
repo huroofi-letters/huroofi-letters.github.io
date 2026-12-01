@@ -5,7 +5,7 @@ const COLS=['#e54646','#3582df','#f7d339','#2caa6e','#f68c32','#9b68c7','#ed91b8
 const KEY='huroofi_num_v1';
 let S={max:5};try{S=Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 const sv=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
-(function m(){fetch('NUMAUD').then(r=>r.json()).then(j=>{const g=()=>{if(typeof AUD!=='undefined'&&Object.keys(AUD).length>300)Object.assign(AUD,j);else setTimeout(g,400)};g()}).catch(()=>{})})();
+(function m(){fetch('1-nums-audio.json').then(r=>r.json()).then(j=>{const g=()=>{if(typeof AUD!=='undefined'&&Object.keys(AUD).length>300)Object.assign(AUD,j);else setTimeout(g,400)};g()}).catch(()=>{})})();
 const star='<path d="M30 4l7.5 17 18.5 1.8-14 12.2 4.2 18.2L30 43.5 13.8 53.2 18 35 4 22.8 22.5 21z"/>';
 function objs(n,sz){const c=n<=5?n:Math.ceil(n/2),rows=n<=5?1:2;const w=sz||44;let h='';
  for(let i=0;i<n;i++){const r=i<c?0:1,x=(i<c?i:i-c)*(w+4),y=r*(w+4);h+=`<svg viewBox="0 0 60 56" width="${w}" height="${w}" style="position:absolute;left:${x}px;top:${y}px" fill="${COLS[(i)%COLS.length]}" stroke="#293c58" stroke-width="2">${star}</svg>`}
