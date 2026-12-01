@@ -217,3 +217,105 @@ const BTN='<button class="btn" style="background:linear-gradient(135deg,#f59e0b,
 const _w=window.welcome;window.welcome=function(){_w.apply(this,arguments);const b=[...document.querySelectorAll('#app button,button')].find(x=>(x.getAttribute('onclick')||'')==='basics()');if(b)b.insertAdjacentHTML('beforebegin',BTN)};
 const _h=window.home;window.home=function(){_h.apply(this,arguments);const b=[...document.querySelectorAll('button')].find(x=>(x.getAttribute('onclick')||'')==='lab()');if(b)b.insertAdjacentHTML('beforebegin',BTN)};
 })();
+
+/* ===== رمز التقدّم: يحفظ التقدّم في رمز قصير بدون خادم وبدون أسماء ===== */
+(function(){
+const AL='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const RS=[['syl','build','read'],['syl','build','read'],['syl','build','read'],['syl','build','read'],['write','spell','sent']];
+const q4=v=>v>=100?3:v>=60?2:v>0?1:0,d4=[0,30,60,100];
+const rj=(k,d)=>{try{const j=JSON.parse(localStorage.getItem(k)||'null');return j&&typeof j==='object'?j:d}catch(e){return d}};
+function layout(){return [28,2,10,6,2,3].concat(Array(15).fill(2),Array(10).fill(2))}
+function collect(){
+ const f=[];const S0=rj('huroofi_v1',{kids:[]});const k=(S0.kids||[]).find(x=>x.id===S0.cur)||(S0.kids||[])[0]||null;
+ let m=0;if(k&&Array.isArray(k.done))L.forEach((x,i)=>{if(k.done.includes(x.c))m+=Math.pow(2,i)});
+ f.push(m,k?Math.min(3,k.hr||0):0,k?Math.min(1023,k.stars||0):0,k?Math.min(63,k.sessions||0):0);
+ const N=rj('huroofi_num_v1',{max:5});f.push(Math.max(0,Math.min(3,Math.round((N.max||5)/5)-1)));
+ const P=rj('huroofi_read_v1',{open:1,p:{}});f.push(Math.max(0,Math.min(5,(P.open||1)-1)));
+ RS.forEach((ks,i)=>ks.forEach(a=>f.push(q4((((P.p||{})[i+1])||{})[a]||0))));
+ const H=rj('huroofi_he_v1',{known:{},lv:{},stk:[]});
+ (window.HEB_WORLDS||[]).slice(0,10).forEach(w=>f.push((H.stk||[]).includes(w.id)?2:((H.lv||{})[w.id]||1)>=2?1:0));
+ while(f.length<layout().length)f.push(0);
+ return f}
+function pack(f){const bl=layout();let big=0n;bl.forEach((b,i)=>{big=(big<<BigInt(b))|BigInt(f[i]||0)});
+ const tb=bl.reduce((a,b)=>a+b,0),n=Math.ceil(tb/5);big=big<<BigInt(n*5-tb);let ch=[];for(let i=0;i<n;i++){ch.unshift(Number(big&31n));big>>=5n}
+ let c=0;ch.forEach((v,i)=>{c=(c*7+v+i)%32});ch.push(c);return ch.map(v=>AL[v]).join('').match(/.{1,4}/g).join('-')}
+function unpack(t){const s=String(t||'').toUpperCase().replace(/[^A-Z2-9]/g,'');const bl=layout(),tb=bl.reduce((a,b)=>a+b,0),n=Math.ceil(tb/5);
+ if(s.length!==n+1)return null;const v=[...s].map(c=>AL.indexOf(c));if(v.includes(-1))return null;
+ let c=0;for(let i=0;i<n;i++)c=(c*7+v[i]+i)%32;if(c!==v[n])return null;
+ let big=0n;for(let i=0;i<n;i++)big=(big<<5n)|BigInt(v[i]);big>>=BigInt(n*5-tb);
+ const f=[];for(let i=bl.length-1;i>=0;i--){const b=BigInt(bl[i]);f[i]=Number(big&((1n<<b)-1n));big>>=b}return f}
+function describe(f){const dn=[...Array(28).keys()].filter(i=>(f[0]>>>0&Math.pow(2,i))&&(Math.floor(f[0]/Math.pow(2,i))%2)).length;
+ const h=f.slice(21).filter(x=>x>=1).length;
+ return `الأحرف: ${dn} من 28 · النجوم: ${f[2]} · مرحلة القراءة المفتوحة: ${f[5]+1} · الأعداد حتى ${(f[4]+1)*5}`+(h?` · عالم عبري: ${h}`:'')}
+function apply(f){
+ const S0=rj('huroofi_v1',{kids:[],cur:null});S0.kids=S0.kids||[];
+ const done=L.filter((x,i)=>Math.floor(f[0]/Math.pow(2,i))%2).map(x=>x.c);
+ let k=S0.kids.find(x=>x.id===S0.cur)||S0.kids[0];
+ if(done.length||f[2]){
+  if(!k){const d={minutes:10,age:6,known:'',obstacle:'',feel:''};k={id:'k'+Date.now(),name:'طفلي',age:6,who:'',known:'',obstacle:'',reads:'',feel:'',minutes:10,say:'',know:[...done],weak:[],done:[],nums:[],stars:0,miss:{},sessions:0,seen:[]};S0.kids.push(k);S0.cur=k.id}
+  k.done=done;k.know=[...done];k.stars=f[2];k.sessions=f[3];k.sr={};
+  if(f[1]){k.hr=f[1];k.hs=f[1]+1;k.hd=[[],[],[]]}else{delete k.hr;delete k.hs;delete k.hd}
+  try{k.plan=buildPlan(k,done)}catch(e){}
+  localStorage.setItem('huroofi_v1',JSON.stringify(S0))}
+ const N=rj('huroofi_num_v1',{});N.max=(f[4]+1)*5;localStorage.setItem('huroofi_num_v1',JSON.stringify(N));
+ const P={open:f[5]+1,p:{}};let j=6;RS.forEach((ks,i)=>{ks.forEach(a=>{const v=d4[f[j++]];if(v){P.p[i+1]=P.p[i+1]||{};P.p[i+1][a]=v}})});
+ localStorage.setItem('huroofi_read_v1',JSON.stringify(P));
+ const H={known:{},lv:{},stk:[]};(window.HEB_WORLDS||[]).slice(0,10).forEach((w,i)=>{const q=f[21+i]||0;if(q>=1)H.lv[w.id]=2;if(q>=2){H.stk.push(w.id);w.words.forEach(t=>H.known[t[0]]=2)}});
+ if(f.slice(21).some(x=>x))localStorage.setItem('huroofi_he_v1',JSON.stringify(H))}
+const CSS='.pc-code{direction:ltr;text-align:center;font:800 22px/1.4 ui-monospace,Menlo,Consolas,monospace;letter-spacing:2px;background:#fff;border:3px dashed #14b8a6;border-radius:18px;padding:16px 8px;margin:10px 0;word-break:break-all;user-select:all}.pc-in{direction:ltr;text-align:center;width:100%;box-sizing:border-box;font:700 26px ui-monospace,Menlo,Consolas,monospace;letter-spacing:2px;text-transform:uppercase;padding:14px;border:3px solid #cbd5e1;border-radius:16px;margin:8px 0}.pc-note{background:#fff8e1;border-radius:14px;padding:12px 14px;font-size:15px;line-height:1.7;margin:10px 0}';
+const st=document.createElement('style');st.textContent=CSS;document.head.appendChild(st);
+window.pcBack=function(){try{(typeof kid==='function'&&kid()?home:welcome)()}catch(e){welcome()}};
+window.pcHome=function(){
+ const code=pack(collect());
+ show(`<div class="top"><button class="sp" onclick="pcBack()">›</button><h3>رمز التقدّم</h3><span></span></div>
+ <p class="sub">هذا رمز تقدّمك. احفظه، ولو فتحتَ اللعبة على جهاز آخر اكتبه هناك فيعود تقدّمك.</p>
+ <div class="pc-code" id="pccode">${code}</div>
+ <button class="btn" onclick="pcCopy()">📋 نسخ الرمز</button>
+ <div class="pc-note"><b>للأهل:</b> الرمز يحمل مستوى التقدّم فقط (الأحرف التي تعلّمها الطفل، النجوم، مراحل القراءة ونتائجها، الأعداد، وعوالم العبرية). لا يحتوي اسمًا ولا أي معلومات شخصية، ولا يُرسَل إلى أي مكان. لا يحفظ الأسماء ولا الأوسمة ولا جدول المراجعة، وتبقى كلها على الجهاز نفسه. من لديه الرمز يستطيع استعادة هذا التقدّم، فاحتفظوا به عندكم.</div>
+ <h3 style="margin-top:18px">لدي رمز</h3>
+ <input class="pc-in" id="pcin" maxlength="30" placeholder="XXXX-XXXX-XXXX-XXXX-XXXX-XX" autocomplete="off" autocapitalize="characters" spellcheck="false">
+ <button class="btn alt" onclick="pcCheck()">استعادة التقدّم</button><div id="pcmsg"></div>`);
+ say('رمز التقدّم')};
+window.pcCopy=function(){const t=document.getElementById('pccode').textContent;try{navigator.clipboard.writeText(t).then(()=>{pcMsg('نُسخ الرمز ✓')},()=>pcMsg('انسخه بيدك: اضغط على الرمز مطوّلًا'))}catch(e){pcMsg('انسخه بيدك: اضغط على الرمز مطوّلًا')}};
+function pcMsg(t){const m=document.getElementById('pcmsg');if(m)m.innerHTML=`<p class="sub" style="text-align:center">${t}</p>`}
+window.pcCheck=function(w){const f=unpack(document.getElementById('pcin').value);
+ if(!f){pcMsg('هذا الرمز غير صحيح. تأكد من الحروف والأرقام وحاول مرة ثانية.');say('حاول مرة ثانية');return}
+ window._pcf=f;document.getElementById('pcmsg').innerHTML=`<div class="pc-note">وجدنا هذا التقدّم:<br>${describe(f)}<br>${w?'':'سيحلّ محلّ التقدّم الحالي على هذا الجهاز.'}</div><button class="btn" onclick="pcGo(${w?1:0})">نعم، استعد التقدّم</button>`};
+window.pcGo=function(w){try{if(w)['huroofi_v1','huroofi_num_v1','huroofi_read_v1','huroofi_he_v1'].forEach(k=>localStorage.removeItem(k));apply(window._pcf)}catch(e){pcMsg('تعذّرت الاستعادة');return}
+ show(`<div class="spacer"></div><h1 style="text-align:center">أحسنت!</h1><p class="sub" style="text-align:center">عاد التقدّم. نبدأ من جديد.</p>`);setTimeout(()=>location.reload(),900)};
+
+window.pcOther=function(){const code=pack(collect());
+ show(`<div class="top"><button class="sp" onclick="pcBack()">›</button><h3>طفل آخر</h3><span></span></div>
+ <p class="sub">أولًا نحفظ تقدّم الطفل الحالي. اكتب هذا الرمز أو انسخه واحتفظ به.</p>
+ <div class="pc-code" id="pccode">${code}</div>
+ <button class="btn alt" onclick="pcCopy()">📋 نسخ الرمز</button><div id="pcmsg"></div>
+ <div class="pc-note"><b>للأهل:</b> كل طفل له رمزه الخاص. لا يتغيّر شيء الآن. في الخطوة التالية يبدأ الطفل الآخر من الصفر على هذا الجهاز أو يكتب رمزه. تقدّم الطفل الحالي لا يعود إلا بالرمز، فتأكدوا أنكم حفظتموه.</div>
+ <button class="btn" onclick="pcOther2()">حفظتُ الرمز، تابع</button>`)};
+window.pcOther2=function(){
+ show(`<span class="pc-m" hidden></span><div class="top"><button class="sp" onclick="pcOther()">›</button><h3>من سيلعب الآن؟</h3><span></span></div>
+ <button class="btn" onclick="pcFresh()">🧒 طفل جديد يبدأ من الأول</button>
+ <h3 style="margin-top:18px">لدي رمز</h3>
+ <input class="pc-in" id="pcin" maxlength="30" placeholder="XXXX-XXXX-XXXX-XXXX-XXXX-XX" autocomplete="off" autocapitalize="characters" spellcheck="false">
+ <button class="btn alt" onclick="pcCheck(1)">استعادة تقدّم طفل</button><div id="pcmsg"></div>`)};
+window.pcFresh=function(){show(`<span class="pc-m" hidden></span><div class="top"><button class="sp" onclick="pcOther2()">›</button><h3>تأكيد</h3><span></span></div><p class="sub">سيبدأ الطفل الجديد من الصفر. تقدّم الطفل السابق يُحذف من هذا الجهاز ويبقى فقط في رمزه الذي حفظتموه.</p><button class="btn" onclick="pcWipe()">نعم، ابدأ طفلًا جديدًا</button><button class="btn alt" onclick="pcOther2()">رجوع</button>`)};
+window.pcWipe=function(){['huroofi_v1','huroofi_num_v1','huroofi_read_v1','huroofi_he_v1'].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});location.reload()};
+
+window.pcExit=function(){const code=pack(collect());
+ show(`<span class="pc-m" hidden></span><div class="spacer"></div><h2 style="text-align:center">إلى اللقاء! 👋</h2>
+ <p class="sub" style="text-align:center">هذا رمز تقدّمك. احتفظ به لتكمل لاحقًا.</p>
+ <div class="pc-code" id="pccode">${code}</div>
+ <button class="btn alt" onclick="pcCopy()">📋 نسخ الرمز</button><div id="pcmsg"></div>
+ <div class="pc-note"><b>للأهل:</b> الرمز يحمل مستوى التقدّم فقط، بدون اسم أو معلومات شخصية. اكتبوه أو انسخوه، ويمكن استعادته من زر «لدي رمز».</div>
+ <button class="btn" onclick="pcBack()">🏠 إلى الصفحة الرئيسية</button>`);say('إلى اللقاء')};
+const xb=document.createElement('button');xb.id='pcexit';xb.textContent='🚪 خروج';xb.setAttribute('aria-label','خروج');
+xb.style.cssText='position:fixed;bottom:14px;right:14px;z-index:50;display:none;font:800 18px inherit;font-family:inherit;padding:12px 18px;border-radius:999px;border:3px solid #fff;background:#ef4444;color:#fff;box-shadow:0 4px 0 #b91c1c;cursor:pointer';
+xb.onclick=()=>pcExit();document.body.appendChild(xb);
+const upd=()=>{const a=document.getElementById('app');let has=false;try{has=(rj('huroofi_v1',{kids:[]}).kids||[]).length>0||!!localStorage.getItem('huroofi_read_v1')}catch(e){}
+ xb.style.display=(a&&has&&a.innerHTML.trim()&&!a.querySelector('#pcbtn,.pc-m,.pc-code,.pc-in'))?'block':'none'};
+const ap=document.getElementById('app');if(ap)new MutationObserver(upd).observe(ap,{childList:true,subtree:true});upd();
+const PB='<div id="pcbtn"><button class="btn alt" onclick="pcHome()">🔑 رمز التقدّم / لدي رمز</button><button class="btn alt" onclick="pcOther()">👥 طفل آخر</button></div>';
+const add=()=>{if(document.getElementById('pcbtn'))return;const b=[...document.querySelectorAll('button')].find(x=>(x.getAttribute('onclick')||'')==='rdHome()');if(b)b.insertAdjacentHTML('afterend',PB)};
+const _w=window.welcome;window.welcome=function(){_w.apply(this,arguments);add()};
+const _h=window.home;window.home=function(){_h.apply(this,arguments);add()};
+window._pc={pack,unpack,collect};
+})();
