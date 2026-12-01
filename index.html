@@ -228,7 +228,7 @@ const dedicHTML=()=>DEDICATION?`<div class="card" style="text-align:center;margi
 function welcome(){
   show(`<div class="spacer"></div><div class="mascot"><svg aria-label="بومة حروفي" role="img" viewBox="0 0 120 112" style="width:84px;height:80px;vertical-align:middle"><path fill="#0d9488" d="M17 12 37 25Q60 13 83 25L103 12 98 49Q113 103 60 108 7 103 22 49Z"/><ellipse cx="42" cy="52" rx="25" ry="29" fill="#ffefd4"/><ellipse cx="78" cy="52" rx="25" ry="29" fill="#ffefd4"/><circle cx="43" cy="52" r="10" fill="#293c58"/><circle cx="77" cy="52" r="10" fill="#293c58"/><circle cx="46" cy="48" r="3" fill="white"/><circle cx="80" cy="48" r="3" fill="white"/><path fill="#f2a532" d="m52 67 8 13 8-13Z"/><path d="m39 95 6 3m10-3 6 3m10-3 6 3" stroke="#ffefd4" stroke-width="4" stroke-linecap="round"/></svg></div><h1 style="text-align:center">أهلًا بك في «حروفي»</h1>
   <p class="sub">نتعلّم الأحرف والحركات والأرقام بالألعاب، حتى نصل إلى القراءة.<br>نلعب ونتعلّم، وبسؤال قصير نعرف من وين نبدأ.</p>${dedicHTML()}
-  <div class="spacer"></div><button class="btn" onclick="onb()">لنبدأ</button><button class="btn alt" onclick="basics()">ألوان وأشكال وأشياء</button><button class="btn" style="background:linear-gradient(135deg,#0ea5e9,#2563eb);box-shadow:0 5px 0 #1d4ed8" onclick="he()">עברית 🔊 العبرية للصف الأول</button>`);
+  <div class="spacer"></div><button class="btn" onclick="onb()">لنبدأ</button><button class="btn alt" onclick="basics()">ألوان وأشكال وأشياء</button><button class="btn" style="background:linear-gradient(135deg,#0ea5e9,#2563eb);box-shadow:0 5px 0 #1d4ed8" onclick="he()">עברית 🔊 العبرية للصف الأول</button><button class="btn" style="background:linear-gradient(135deg,#16a34a,#15803d);box-shadow:0 5px 0 #166534" onclick="en()">English 🔊 الإنجليزية للصف الثاني</button>`);
 }
 
 // ====== أسئلة التعرف ======
@@ -381,7 +381,7 @@ function home(){
   <button class="btn ${(lessons.length||nn!==undefined)?'alt':'or'}" onclick="session(true)">🎮 ألعاب ومراجعة${rd>=3?' وقراءة':''}</button>
   <div class="row" style="margin-top:10px"><button class="btn alt" style="margin:0" onclick="games()">🎮 الألعاب</button><button class="btn alt" style="margin:0" onclick="prizes()">🎁 جوائزي</button></div>
   <button class="btn" style="background:linear-gradient(135deg,#8b5cf6,#ec4899);box-shadow:0 5px 0 #6d28d9" onclick="lab()">🔍👂🧺 ورشة الأحرف: بصر وسمع وتصنيف</button>
-  <button class="btn" style="background:linear-gradient(135deg,#0ea5e9,#2563eb);box-shadow:0 5px 0 #1d4ed8" onclick="he()">עברית 🔊 العبرية للصف الأول</button>
+  <button class="btn" style="background:linear-gradient(135deg,#0ea5e9,#2563eb);box-shadow:0 5px 0 #1d4ed8" onclick="he()">עברית 🔊 العبرية للصف الأول</button><button class="btn" style="background:linear-gradient(135deg,#16a34a,#15803d);box-shadow:0 5px 0 #166534" onclick="en()">English 🔊 الإنجليزية للصف الثاني</button>
   <button class="btn alt" onclick="basics()">عالمي الصغير: ألوان وأشكال وأشياء</button>
   <h3 style="margin-top:22px">خريطة الأحرف (${k.done.length}/28)</h3>
   <div class="map">${L.map(x=>`<span class="${k.done.includes(x.c)?'d':lessons.includes(x.c)?'n':''}" onclick="${k.done.includes(x.c)?`explore('${x.c}')`:''}">${x.c}${k.done.includes(x.c)?`<small>${x.emoji}</small>`:''}</span>`).join('')}</div>
@@ -952,6 +952,6 @@ function gateScreen(msg,withCode,cfg){
   start();
 })();
 </script>
-<script src="2-lab.js"></script><script src="2-hebrew.js"></script><script src="2-nums.js"></script>
+<script src="2-lab.js"></script><script src="2-hebrew.js"></script><script src="2-nums.js"></script><script src="3-english.js"></script>
 </body>
  </html>
