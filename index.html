@@ -128,7 +128,7 @@ const FATHA='\u064E',KASRA='\u0650',DAMMA='\u064F',SUKUN='\u0652',SHADDA='\u0651
 const HAR=[[FATHA,'فتحة','فوق الحرف'],[KASRA,'كسرة','تحت الحرف'],[DAMMA,'ضمة','فوق الحرف']];
 const DIGN=['صفر','واحد','اثنان','ثلاثة','أربعة','خمسة','ستة','سبعة','ثمانية','تسعة'];
 const DEMO=['⭐','🍎','🐟','🎈','🐥','🌸','🚗','🍪','🦋','🐞'];
-// كلمات للقراءة (حروفها فقط من الـ٢٨ + ة)
+// كلمات للقراءة (حروفها فقط من الـ28 + ة)
 // [الكلمة، الصورة، بالحركات، المقاطع]
 const WORDS=[
 ['باب','🚪','بَاب',['بَا','بْ']],['بيت','🏠','بَيْت',['بَيْ','تْ']],['بطة','🦆','بَطَّة',['بَ','طَّةْ']],['ورد','🌹','وَرَد',['وَ','رَدْ']],
@@ -227,27 +227,42 @@ const DEDICATION='';
 const dedicHTML=()=>DEDICATION?`<div class="card" style="text-align:center;margin-top:12px"><div class="small">إهداء</div><p style="font-size:19px;font-weight:700;margin:6px 0">${DEDICATION}</p></div>`:'';
 function welcome(){
   show(`<div class="spacer"></div><div class="mascot"><svg aria-label="بومة حروفي" role="img" viewBox="0 0 120 112" style="width:84px;height:80px;vertical-align:middle"><path fill="#0d9488" d="M17 12 37 25Q60 13 83 25L103 12 98 49Q113 103 60 108 7 103 22 49Z"/><ellipse cx="42" cy="52" rx="25" ry="29" fill="#ffefd4"/><ellipse cx="78" cy="52" rx="25" ry="29" fill="#ffefd4"/><circle cx="43" cy="52" r="10" fill="#293c58"/><circle cx="77" cy="52" r="10" fill="#293c58"/><circle cx="46" cy="48" r="3" fill="white"/><circle cx="80" cy="48" r="3" fill="white"/><path fill="#f2a532" d="m52 67 8 13 8-13Z"/><path d="m39 95 6 3m10-3 6 3m10-3 6 3" stroke="#ffefd4" stroke-width="4" stroke-linecap="round"/></svg></div><h1 style="text-align:center">أهلًا بك في «حروفي»</h1>
-  <p class="sub">نتعلّم الأحرف والحركات والأرقام بالألعاب، حتى نصل إلى القراءة.<br>سنسأل بضعة أسئلة قصيرة، ثم نبني خطة تناسب طفلك.</p>${dedicHTML()}
-  <div class="spacer"></div><button class="btn" onclick="onb()">لنبدأ</button><button class="btn alt" onclick="basics()">ألوان وأشكال وأشياء</button>`);
+  <p class="sub">نتعلّم الأحرف والحركات والأرقام بالألعاب، حتى نصل إلى القراءة.<br>نتعلّم ونلعب أول شي. بدون اختبار.</p>${dedicHTML()}
+  <div class="spacer"></div><button class="btn" onclick="quickName()">نبدأ باللعب الآن</button><button class="btn alt" onclick="basics()">ألوان وأشكال وأشياء</button><button class="btn alt" onclick="onb()">أسئلة اختيارية لولي الأمر</button>`);
 }
 
+// ====== بداية سريعة بلا أسئلة ولا اختبار ======
+function quickName(){
+  show(`<div class="top"><button class="sp" onclick="welcome()">›</button><span></span></div><div class="say">ما اسم الطفل؟</div>
+  <input type="text" id="qn" placeholder="الاسم" oninput="$('#qx').disabled=!this.value.trim()"><div class="spacer"></div>
+  <button class="btn" id="qx" disabled onclick="quickGo($('#qn').value.trim())">نلعب</button>
+  <p class="small" style="text-align:center">لا أسئلة ولا اختبار. نبدأ بالحرف الأول ونتعلّم باللعب.</p>`);
+  setTimeout(()=>say('ما اسم الطفل؟'),300);
+}
+function quickGo(n){
+  if(!n)return;
+  const d={name:n,age:'5',who:'👨‍👩‍👧',known:'🌱',obstacle:'',reads:'🚫',feel:'🙂',minutes:'10'};
+  const k={id:'k'+Date.now(),name:n,age:d.age,who:d.who,known:d.known,obstacle:'',reads:d.reads,feel:d.feel,minutes:d.minutes,say:'',know:[],weak:[],done:[],nums:[],stars:0,miss:{},sessions:0,seen:[],quick:true};
+  k.plan=buildPlan(d,[]);S.kids.push(k);S.cur=k.id;save();home();
+}
+function onbFor(id){const k=S.kids.find(x=>x.id===id);draft={rid:id,name:k?k.name:''};qStep(2)}
 // ====== أسئلة التعرف ======
 const Q=[
  {k:'who',t:'من يستخدم التطبيق الآن؟',o:[['👨‍👩‍👧','ولي أمر يجلس مع طفله'],['👩‍🏫','معلّم أو معلّمة'],['🧒','الطفل بنفسه']]},
  {k:'name',t:'ما اسم الطفل؟',input:true},
  {k:'sayname',special:true},
- {k:'age',t:'كم عمره؟',o:[['4','٤ سنوات أو أقل'],['5','٥ سنوات'],['6','٦ سنوات'],['7','٧ سنوات أو أكثر']]},
+ {k:'age',t:'كم عمره؟',o:[['4','4 سنوات أو أقل'],['5','5 سنوات'],['6','6 سنوات'],['7','7 سنوات أو أكثر']]},
  {k:'known',t:'ماذا يعرف الآن من الأحرف؟',o:[['🌱','لا يعرف شيئًا تقريبًا'],['🌿','يعرف بعض الأحرف'],['🌳','يعرف معظمها لكن يتعثر']]},
  {k:'obstacle',t:'ما أكبر صعوبة تلاحظها؟',o:[['💭','يشرد بسرعة ولا يكمل'],['🔀','يخلط بين الأحرف المتشابهة'],['🫥','ينسى ما تعلّمه بسرعة'],['👂','لا يميّز أصوات الأحرف'],['🤷','لا أعرف بعد']]},
  {k:'reads',t:'هل يقرأ الآن كلمات أو مقاطع؟',o:[['🚫','لا، لم يبدأ'],['🔤','بعض المقاطع مثل «با» و«مو»'],['📖','كلمات قصيرة']]},
  {k:'feel',t:'كيف يشعر الطفل تجاه القراءة؟',o:[['😍','يحبها'],['🙂','عادي'],['😒','يملّ بسرعة']]},
- {k:'minutes',t:'كم دقيقة يوميًا تناسبكم؟',sub:'القليل كل يوم أفضل من الكثير مرة في الأسبوع.',o:[['5','٥ دقائق'],['10','١٠ دقائق'],['15','١٥ دقيقة']]}
+ {k:'minutes',t:'كم دقيقة يوميًا تناسبكم؟',sub:'القليل كل يوم أفضل من الكثير مرة في الأسبوع.',o:[['5','5 دقائق'],['10','10 دقائق'],['15','15 دقيقة']]}
 ];
 let draft={};
 function onb(){draft={};qStep(0)}
 function qStep(i){
   const q=Q[i];
-  if(!q)return check();
+  if(!q){chk={list:[],i:0,ok:[],bad:[],nok:[],nbad:[]};return summary()}
   if(q.special){
     const nm=draft.name;
     show(`<div class="top"><button class="sp" onclick="qStep(${i-1})">›</button><div class="bar"><i style="width:${(i+1)/(Q.length+2)*100}%"></i></div></div><div class="mascot" style="margin-top:8px"><svg aria-label="بومة حروفي" role="img" viewBox="0 0 120 112" style="width:84px;height:80px;vertical-align:middle"><path fill="#0d9488" d="M17 12 37 25Q60 13 83 25L103 12 98 49Q113 103 60 108 7 103 22 49Z"/><ellipse cx="42" cy="52" rx="25" ry="29" fill="#ffefd4"/><ellipse cx="78" cy="52" rx="25" ry="29" fill="#ffefd4"/><circle cx="43" cy="52" r="10" fill="#293c58"/><circle cx="77" cy="52" r="10" fill="#293c58"/><circle cx="46" cy="48" r="3" fill="white"/><circle cx="80" cy="48" r="3" fill="white"/><path fill="#f2a532" d="m52 67 8 13 8-13Z"/><path d="m39 95 6 3m10-3 6 3m10-3 6 3" stroke="#ffefd4" stroke-width="4" stroke-linecap="round"/></svg></div>
@@ -322,7 +337,7 @@ function planText(k){
   const p=k.plan,o=k.obstacle,t=[];
   t.push(`${p.perDay>1?'حرفان جديدان':'حرف جديد واحد'} في كل جلسة، ثم ألعاب قصيرة.`);
   t.push('تجربة شخصية: يُنطق اسم الطفل ويقرأه ويتعرّف على أول حرف فيه ويرسمه، وتبدأ كل جلسة بترحيب باسمه.');
-  t.push('رقم جديد (٠ إلى ٩) كل جلسة، مع عدّ الأشياء ثم التعرّف على الرقم.');
+  t.push('رقم جديد (0 إلى 9) كل جلسة، مع عدّ الأشياء ثم التعرّف على الرقم.');
   t.push('الحركات على ثلاث جولات: أولًا الفتحة مع كل الأحرف، ثم نعود للكسرة مع كل الأحرف، ثم الضمة. بعدها تُمزج الثلاث، ثم السكون والشدة والتنوين.');
   t.push('بعد كل حرف نركّب مقاطعه (مثل بَ بِ بُ) ونتدرّب عليها سماعًا، ثم نركّب المقاطع في كلمات.');
   t.push('الكلمات تأتي بالتسلسل: من حروفه المتعلَّمة فقط، من الأقصر إلى الأطول، وتُعرض بالحركات.');
@@ -331,7 +346,7 @@ function planText(k){
   t.push('بعد الدروس: ألعاب تعليمية (ذاكرة وبالونات) وجوائز تحفيزية: ملصقات وأوسمة وصناديق، وشهادة تخرّج للطباعة عند إتمام الأحرف.');
   if(o==='💭')t.push('جلسات قصيرة بألعاب أكثر وتمرين كتابة أقل، لأنه يشرد بسرعة.');
   if(o==='🔀')t.push('الأحرف المتشابهة (ب ت ث) تُعلَّم متباعدة، مع ألعاب «أي حرف هذا في وسط الكلمة» أكثر.');
-  if(o==='🫥')t.push('كل جلسة تبدأ بمراجعة ٣ أحرف سبق تعلّمها، خصوصًا التي أخطأ فيها.');
+  if(o==='🫥')t.push('كل جلسة تبدأ بمراجعة 3 أحرف سبق تعلّمها، خصوصًا التي أخطأ فيها.');
   if(o==='👂')t.push('ألعاب استماع أكثر: يسمع الاسم ويختار الحرف.');
   if(k.feel==='😒')t.push('نجوم وجوائز بعد كل لعبة، وجلسات تنتهي بسرعة حتى لا يمل.');
   if(k.reads==='🔤'||k.reads==='📖')t.push('لأنه يقرأ بعض المقاطع، تظهر ألعاب القراءة مبكرًا.');
@@ -342,16 +357,12 @@ function summary(){
     say:(draft.say&&draft.say!==draft.name)?draft.say:'',know:chk.ok,weak:chk.bad,done:[...chk.ok],nums:[...chk.nok],stars:0,miss:{},sessions:0,seen:[]};
   chk.bad.forEach(c=>k.miss[c]=1);
   k.plan=buildPlan(draft,chk.ok);
+  if(draft.rid){const o=S.kids.find(x=>x.id===draft.rid);if(o){['stars','miss','sessions','seen','done','nums','know','weak'].forEach(f=>{if(o[f]!==undefined)k[f]=o[f]});S.kids=S.kids.filter(x=>x.id!==draft.rid)}}
   S.kids.push(k);S.cur=k.id;save();
   const p=k.plan;
   show(`<div class="mascot"><svg aria-label="بومة حروفي" role="img" viewBox="0 0 120 112" style="width:84px;height:80px;vertical-align:middle"><path fill="#0d9488" d="M17 12 37 25Q60 13 83 25L103 12 98 49Q113 103 60 108 7 103 22 49Z"/><ellipse cx="42" cy="52" rx="25" ry="29" fill="#ffefd4"/><ellipse cx="78" cy="52" rx="25" ry="29" fill="#ffefd4"/><circle cx="43" cy="52" r="10" fill="#293c58"/><circle cx="77" cy="52" r="10" fill="#293c58"/><circle cx="46" cy="48" r="3" fill="white"/><circle cx="80" cy="48" r="3" fill="white"/><path fill="#f2a532" d="m52 67 8 13 8-13Z"/><path d="m39 95 6 3m10-3 6 3m10-3 6 3" stroke="#ffefd4" stroke-width="4" stroke-linecap="round"/></svg></div><div class="say">هذه خطة ${k.name}</div>
-  <div class="card"><div class="small">من الفحص القصير</div>
-    <p>أحرف يعرفها: ${chk.ok.length?chk.ok.map(c=>`<span class="pill">${c}</span>`).join(''):'لم يعرف حرفًا بعد'}</p>
-    ${chk.bad.length?`<p>سنركّز على: ${chk.bad.map(c=>`<span class="pill w">${c}</span>`).join('')}</p>`:''}
-    <p>أرقام يعرفها: ${chk.nok.length?chk.nok.map(c=>`<span class="pill num">${c}</span>`).join(''):'لم يعرف رقمًا بعد'}</p>
-  </div>
   <div class="card"><div class="small">الخطة</div>
-   <p style="margin:6px 0"><b>${p.order.length}</b> حرفًا جديدًا، حوالي <b>${p.weeks}</b> أسبوعًا (٥ أيام في الأسبوع، ${draft.minutes} دقائق يوميًا). هذا تقدير ويتغيّر حسب أداء الطفل.</p>
+   <p style="margin:6px 0"><b>${p.order.length}</b> حرفًا جديدًا، حوالي <b>${p.weeks}</b> أسبوعًا (5 أيام في الأسبوع، ${draft.minutes} دقائق يوميًا). هذا تقدير ويتغيّر حسب أداء الطفل.</p>
    ${planText(k).map(x=>`<p style="margin:6px 0">• ${x}</p>`).join('')}
   </div>
   <button class="btn" onclick="home()">ابدأ أول جلسة</button>`);
@@ -383,6 +394,7 @@ function home(){
   <h3 style="margin-top:16px">الأرقام (${k.nums.length}/10)</h3>
   <div class="map num">${[...'0123456789'].map(d=>`<span class="${k.nums.includes(d)?'d':d===nn?'n':''}">${d}</span>`).join('')}</div>
   <p class="small" style="text-align:center;margin-top:14px">اضغط على حرف ملوّن لتراه مرة ثانية. كل حرف تتعلمه يعطيك ملصقًا جديدًا.</p>
+  ${k.quick?`<button class="btn alt" onclick="onbFor('${k.id}')">أسئلة اختيارية لولي الأمر لضبط الخطة</button>`:''}
   <button class="btn alt" onclick="parent_()">📋 تقرير ولي الأمر</button>`);
 }
 function kids(){
@@ -703,7 +715,7 @@ function games(){
   const mem=k.done.length>=4,bal=k.done.length>=1||k.nums.length>=1;
   show(`<div class="top"><button class="sp" onclick="home()">›</button><h3>الألعاب</h3><span></span></div>
   <div class="mascot" style="margin-top:6px">🎮</div>
-  <button class="opt" ${mem?`onclick="memoryGame()"`:''}><span class="e">${mem?'🧠':'🔒'}</span>لعبة الذاكرة — طابق ${readable(k.done).length>=4?'الكلمة أو الحرف':'الحرف'} مع صورته${mem?'':` <span class="small">(تُفتح بعد ٤ أحرف)</span>`}</button>
+  <button class="opt" ${mem?`onclick="memoryGame()"`:''}><span class="e">${mem?'🧠':'🔒'}</span>لعبة الذاكرة — طابق ${readable(k.done).length>=4?'الكلمة أو الحرف':'الحرف'} مع صورته${mem?'':` <span class="small">(تُفتح بعد 4 أحرف)</span>`}</button>
   <button class="opt" ${bal?`onclick="balloonGame()"`:''}><span class="e">${bal?'🎈':'🔒'}</span>فرقعة البالونات — أحرف ومقاطع وأرقام${bal?'':` <span class="small">(تُفتح بعد أول حرف)</span>`}</button>
   <button class="opt" onclick="lab()"><span class="e">🔍</span>ورشة الأحرف — تمييز بصري وسمعي وتصنيف</button>
   <p class="sub">كل لعبة تتدرّب على ما تعلّمه ${k.name}. العبوا كما تشاءون!</p>`);
@@ -726,7 +738,7 @@ function memoryGame(){
       if(cards[+a2.dataset.i][0]===cards[+b2.dataset.i][0]){
         setTimeout(()=>{a2.classList.add('done');b2.classList.add('done');good();matched++;
           const t=pairs[cards[+a2.dataset.i][0]][0];say(byC[t]?byC[t].name:t);
-          if(matched===4){confetti();k.stars+=3;save();$('#mfb').textContent='رائع! طابقتَ كل البطاقات! +٣ ⭐';setTimeout(()=>say('رائع! طابقتَ كل البطاقات'),500)}},350);
+          if(matched===4){confetti();k.stars+=3;save();$('#mfb').textContent='رائع! طابقتَ كل البطاقات! +3 ⭐';setTimeout(()=>say('رائع! طابقتَ كل البطاقات'),500)}},350);
       }else setTimeout(()=>{a2.classList.remove('open');b2.classList.remove('open');a2.textContent='';b2.textContent=''},700);
     }
   });
@@ -773,7 +785,7 @@ function chest(){
   show(`<div class="spacer"></div><div style="text-align:center;font-size:100px">🎁</div><h2 style="text-align:center">داخل الصندوق: ${p}</h2><p class="sub">ونجمتان إضافيتان! ⭐⭐<br>أُضيفت الجائزة إلى صفحة جوائزك.</p><div class="spacer"></div><button class="btn" onclick="home()">الرئيسية</button>`);
   say(['مبروك! ربحتَ جائزة جديدة','ونجمتان إضافيتان']);
 }
-const BADGES=[['🌱','أول حرف',k=>k.done.length>=1],['📚','١٠ أحرف',k=>k.done.length>=10],['🎓','كل الأحرف',k=>k.done.length>=28],['🧮','كل الأرقام',k=>k.nums.length>=10],['⭐','١٠ نجوم',k=>k.stars>=10],['🌟','٥٠ نجمة',k=>k.stars>=50],['📖','أول كلمة',k=>readable(k.done).length>=1],['💬','أول جملة',k=>(k.sent||0)>=1],['🔥','٥ جلسات',k=>k.sessions>=5],['🏆','٢٠ جلسة',k=>k.sessions>=20]];
+const BADGES=[['🌱','أول حرف',k=>k.done.length>=1],['📚','10 أحرف',k=>k.done.length>=10],['🎓','كل الأحرف',k=>k.done.length>=28],['🧮','كل الأرقام',k=>k.nums.length>=10],['⭐','10 نجوم',k=>k.stars>=10],['🌟','50 نجمة',k=>k.stars>=50],['📖','أول كلمة',k=>readable(k.done).length>=1],['💬','أول جملة',k=>(k.sent||0)>=1],['🔥','5 جلسات',k=>k.sessions>=5],['🏆','20 جلسة',k=>k.sessions>=20]];
 function prizes(){
   const k=kid();
   show(`<div class="top"><button class="sp" onclick="home()">›</button><h3>جوائز ${k.name}</h3><span></span></div>
@@ -783,12 +795,12 @@ function prizes(){
     ${(k.chests||[]).map(p=>`<div class="it">${p}<small>صندوق</small></div>`).join('')}
   </div></div>
   <div class="card"><div class="small">الأوسمة</div><div class="alb" style="margin-top:8px">${BADGES.map(b=>{const un=b[2](k);return `<div class="badge ${un?'':'lock'}">${un?b[0]:'🔒'}<small>${b[1]}</small></div>`}).join('')}</div></div>
-  ${k.done.length>=28?`<button class="btn or" onclick="cert()">🎓 شهادة التخرّج — اطبعها!</button>`:`<p class="sub">أكمل كل الأحرف لتربح شهادة التخرّج 🎓 (${k.done.length} / ٢٨)</p>`}
+  ${k.done.length>=28?`<button class="btn or" onclick="cert()">🎓 شهادة التخرّج — اطبعها!</button>`:`<p class="sub">أكمل كل الأحرف لتربح شهادة التخرّج 🎓 (${k.done.length} / 28)</p>`}
   <button class="btn alt" onclick="games()">🎮 الألعاب</button>`);
 }
 function cert(){
   const k=kid();
-  show(`<div class="cert"><div style="font-size:60px">🎓</div><h1>شهادة تخرّج</h1><p style="font-size:20px">يشهد تطبيق «حروفي» بأن</p><h2 style="color:var(--teal2);font-size:34px">${k.name}</h2><p style="font-size:18px">تعلّم الأحرف العربية الـ٢٨ والأرقام من ٠ إلى ٩<br>وقرأ أولى كلماته وجُمَله 🎉</p><div style="font-size:38px">⭐ 🏆 ⭐</div><p class="small">${new Date().toLocaleDateString('ar')}</p></div>
+  show(`<div class="cert"><div style="font-size:60px">🎓</div><h1>شهادة تخرّج</h1><p style="font-size:20px">يشهد تطبيق «حروفي» بأن</p><h2 style="color:var(--teal2);font-size:34px">${k.name}</h2><p style="font-size:18px">تعلّم الأحرف العربية الـ28 والأرقام من 0 إلى 9<br>وقرأ أولى كلماته وجُمَله 🎉</p><div style="font-size:38px">⭐ 🏆 ⭐</div><p class="small">${new Date().toLocaleDateString('ar-u-nu-latn')}</p></div>
   <div class="row" style="margin-top:12px"><button class="btn alt" style="margin:0" onclick="prizes()">رجوع</button><button class="btn" style="margin:0" onclick="window.print()">🖨️ طباعة</button></div>`);
 }
 function finish(){
@@ -932,7 +944,7 @@ function animalQuestion(n){
 async function sha(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 function gateScreen(msg,withCode,cfg){
   show(`<div class="spacer"></div><div class="mascot"><svg aria-label="مغلق" role="img" viewBox="0 0 80 90" style="width:70px;height:78px"><rect x="13" y="38" width="54" height="45" rx="12" fill="#293c58"/><path d="M25 39V25a15 15 0 0 1 30 0v14" fill="none" stroke="#293c58" stroke-width="9"/><circle cx="40" cy="57" r="6" fill="#fff2dc"/><path d="M40 60v9" stroke="#fff2dc" stroke-width="5" stroke-linecap="round"/></svg></div><h2 style="text-align:center">${msg}</h2>${withCode?`<input type="text" id="gc" inputmode="text" dir="ltr" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="رمز الدخول" style="margin:12px 0"><button class="btn" id="gb">دخول</button><p class="sub" id="gm">&nbsp;</p>`:''}<div class="spacer"></div>`);
-  if(withCode)$('#gb').onclick=async()=>{const raw=$('#gc').value.normalize('NFKC').replace(/[\s\u200b-\u200f\ufeff\u202a-\u202e\u2066-\u2069]/g,'').replace(/[٠-٩]/g,c=>String(c.charCodeAt(0)-1632)).replace(/[۰-۹]/g,c=>String(c.charCodeAt(0)-1776));const h=await sha(raw);if(h===cfg.hash){try{localStorage.setItem('huroofi_gate',cfg.hash)}catch(e){}start()}else $('#gm').textContent='الرمز غير صحيح. انتبه للأحرف الكبيرة والصغيرة واستخدم لوحة المفاتيح الإنجليزية'}
+  if(withCode)$('#gb').onclick=async()=>{const raw=$('#gc').value.normalize('NFKC').replace(/[\s\u200b-\u200f\ufeff\u202a-\u202e\u2066-\u2069]/g,'').replace(/[0-9]/g,c=>String(c.charCodeAt(0)-1632)).replace(/[0-9]/g,c=>String(c.charCodeAt(0)-1776));const h=await sha(raw);if(h===cfg.hash){try{localStorage.setItem('huroofi_gate',cfg.hash)}catch(e){}start()}else $('#gm').textContent='الرمز غير صحيح. انتبه للأحرف الكبيرة والصغيرة واستخدم لوحة المفاتيح الإنجليزية'}
   if(withCode)$('#gc').onkeydown=e=>{if(e.key==='Enter')$('#gb').click()};
 }
 (async function gate(){
