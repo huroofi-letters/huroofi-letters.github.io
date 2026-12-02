@@ -471,6 +471,15 @@ function introStep(st,prog){
   <div class="row"><button class="btn alt" style="margin:0" onclick="introStep({c:'${st.c}'},${prog});sayLetter('${st.c}')">🔁 شاهد ثانية</button><button class="btn" style="margin:0" onclick="next()">متابعة</button></div>`);
   setTimeout(()=>sayLetter(x.c),250);
 }
+
+/* أغاني الحروف: كل حرف له فيديو في المجلد letters/ (الاسم والصورة هنا) */
+const LSONG={'ص':['1-sad.mp4','2-sad.jpg']};
+const LSONG_NOTE='الأغنية صُنعت بخدمة Suno (الخطة المجانية) للاستخدام غير التجاري فقط. الصور من Wikimedia Commons (ملك عام): صقر شاهين يطير (Peregrine Falcon flying 49580632621)، وصابونة (Soap in blue dish).';
+function letterSongCard(c){const v=LSONG[c];if(!v)return '';return `<div class="card" id="lsCard"><button class="btn alt" onclick="playLetterSong('${c}')">🎬 نشاهد أغنية الحرف</button></div>`}
+function playLetterSong(c){const v=LSONG[c];if(!v)return;say([]);try{speechSynthesis.cancel()}catch(e){}
+ const k=document.getElementById('lsCard');if(!k)return;
+ k.innerHTML=`<video id="lsv" controls playsinline preload="none" poster="${v[1]}" src="${v[0]}" style="width:100%;max-height:62vh;border-radius:18px;background:#000"></video><p class="small" style="text-align:center;margin:8px 4px 0">${LSONG_NOTE}</p>`;
+ const e=document.getElementById('lsv');e.onplay=()=>duck(.01);e.onpause=e.onended=()=>duck(.07);e.play().catch(()=>{})}
 function learnStep(st,prog){
   const x=byC[st.c],f=forms(st.c);
   show(topbar(prog)+`<div class="big">${x.c}</div>
@@ -478,6 +487,7 @@ function learnStep(st,prog){
   <div class="card"><div class="small" style="text-align:center">أشكاله في الكلمة</div>
    <div class="forms"><div><b>${f.iso}</b><small>وحده</small></div><div><b>${f.ini}</b><small>أول الكلمة</small></div><div><b>${f.mid}</b><small>وسطها</small></div><div><b>${f.fin}</b><small>آخرها</small></div></div></div>
   <div class="card"><div class="word"><span class="em">${x.emoji}</span><span>${x.word}</span><button class="sp" onclick="say('${x.word}')">🔊</button></div></div>
+  ${letterSongCard(x.c)}
   <div class="card"><div class="small" style="text-align:center">اضغط واسمع الحركات</div>
    <div class="hk">${curH().map(h=>`<button onclick="say('${x.c}${h[0]}')">${x.c}${h[0]}<small>${h[1]}</small></button>`).join('')}</div></div>
   <button class="btn" onclick="next()">متابعة</button>`);
