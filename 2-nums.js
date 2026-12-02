@@ -56,21 +56,23 @@ window.basics=function(){_b.apply(this,arguments);
 (function(){
 const AV='2-reading-audio.json';
 (function m(){fetch(AV).then(r=>r.json()).then(j=>{const g=()=>{if(typeof AUD!=='undefined'&&Object.keys(AUD).length>300)Object.assign(AUD,j);else setTimeout(g,400)};g()}).catch(()=>{})})();
+const AV2='1-reading2-audio.json';
+(function m2(){fetch(AV2).then(r=>r.json()).then(j=>{const g=()=>{if(typeof AUD!=='undefined'&&Object.keys(AUD).length>300)Object.assign(AUD,j);else setTimeout(g,400)};g()}).catch(()=>{})})();
 const ST=[
 {n:1,letters:'د ر س م ح',mark:'الفتحة',syl:['دَ','رَ','سَ','مَ','حَ'],
  words:[['دَرَسَ',['دَ','رَ','سَ'],'📖'],['مَدَحَ',['مَ','دَ','حَ'],'👏'],['سَرَدَ',['سَ','رَ','دَ'],'🗣️'],['رَسَمَ',['رَ','سَ','مَ'],'✏️']],
- goal:'يعرف الأحرف د ر س م ح بشكلها وصوتها، ويقرأ المقاطع مع الفتحة، ويركّب منها كلمات من ثلاثة مقاطع.'},
+ goal:'يعرف الأحرف د ر س م ح بشكلها وصوتها، ويقرأ المقاطع مع الفتحة، ويركّب منها كلمات من ثلاثة مقاطع، ويكتب هذه الأحرف وينسخ كلمات المرحلة، ويكتب الكلمة التي يسمعها بترتيب حروفها.'},
 {n:2,letters:'ب ج ك ت ف',mark:'ألف المد',syl:['بَا','جَا','كَا','تَا','فَا'],
  words:[['بَابَا',['بَا','بَا'],'👨'],['مَامَا',['مَا','مَا'],'👩'],['كَتَبَ',['كَ','تَ','بَ'],'✍️'],['فَتَحَ',['فَ','تَ','حَ'],'🚪']],
- goal:'يقرأ المقطع الذي فيه ألف المد (صوت طويل) مثل بَا جَا كَا تَا فَا، ويقرأ كلمات من مقطعين وثلاثة.'},
+ goal:'يقرأ المقطع الذي فيه ألف المد (صوت طويل) مثل بَا جَا كَا تَا فَا، ويقرأ كلمات من مقطعين وثلاثة، وينسخها ويكتبها إملاءً.'},
 {n:3,letters:'ن ع ز ش و',mark:'الضمة',syl:['نُ','عُ','زُ','شُ','وُ'],
  words:[['شَرَحَ',['شَ','رَ','حَ'],'📝'],['زَرَعَ',['زَ','رَ','عَ'],'🌱'],['وَزَنَ',['وَ','زَ','نَ'],'⚖️']],
- goal:'يعرف الضمة ويفرّق بينها وبين الفتحة، ويقرأ المقاطع نُ عُ زُ شُ وُ، ويقرأ كلمات جديدة.'},
+ goal:'يعرف الضمة ويفرّق بينها وبين الفتحة، ويقرأ المقاطع نُ عُ زُ شُ وُ، ويقرأ كلمات جديدة، وينسخها ويكتبها إملاءً.'},
 {n:4,letters:'ل ق خ ص ط',mark:'واو المد',syl:['لُو','قُو','خُو','صُو','طُو'],
  words:[['خَرَجَ',['خَ','رَ','جَ'],'🚶'],['طَلَبَ',['طَ','لَ','بَ'],'🙋'],['صَرَخَ',['صَ','رَ','خَ'],'📢']],
- goal:'يقرأ المقطع الذي فيه واو المد (صوت طويل) مثل لُو قُو خُو صُو طُو، ويقرأ كلمات من ثلاثة مقاطع.'},
+ goal:'يقرأ المقطع الذي فيه واو المد (صوت طويل) مثل لُو قُو خُو صُو طُو، ويقرأ كلمات من ثلاثة مقاطع، وينسخها ويكتبها إملاءً.'},
 {n:5,adv:1,letters:'كل الأحرف السابقة',mark:'قراءة وكتابة',syl:['✍️'],
- goal:'مرحلة متقدمة: يكتب الأحرف التي تعلّمها من الأعلى إلى الأسفل، ويكتب كلمات كما تُلفظ بترتيب حروفها، ويقرأ جملة قصيرة مشكولة وينتبه إلى النقطة في آخرها.'}];
+ goal:'مرحلة متقدمة: يكتب الأحرف التي تعلّمها من الأعلى إلى الأسفل، ويكتب كلمات كما تُلفظ بترتيب حروفها، ويقرأ جملة قصيرة مشكولة وينتبه إلى النقطة في آخرها، وينسخ الجملة، ويكتب جملة يسمعها بترتيب كلماتها وينهيها بنقطة.'}];
 const WL=ST.slice(0,4).flatMap(s=>s.words);
 const SENT=[['بَابَا كَتَبَ.','✍️'],['بَابَا زَرَعَ.','🌱'],['بَابَا خَرَجَ.','🚶'],['بَابَا فَتَحَ.','🚪']];
 const LET5=ST.slice(0,4).flatMap(s=>s.letters.split(' '));
@@ -82,7 +84,8 @@ const pr=(s,a)=>((P.p[s]||{})[a])||0;
 const setp=(s,a,v)=>{P.p[s]=P.p[s]||{};P.p[s][a]=Math.max(P.p[s][a]||0,v);sv()};
 const unlocked=s=>s<=P.open;
 const css=document.createElement('style');css.textContent=`.rd-syl{font-size:54px;min-height:104px;direction:rtl}.rd-word{text-align:center;font-size:64px;font-weight:800;color:#293c58;margin:6px 0}.rd-pic{text-align:center;font-size:110px;line-height:1.2}.rd-tile{font-size:46px;min-width:86px;min-height:86px}.rd-slot{display:inline-flex;align-items:center;justify-content:center;min-width:80px;min-height:80px;border:3px dashed #9fb3c8;border-radius:18px;font-size:46px;font-weight:800;margin:4px;color:#293c58}.rd-slot.f{border-style:solid;border-color:#19b36b;background:#e6f9ef}.rd-g{background:#fff;border:2px solid var(--line);border-radius:18px;padding:12px 14px;margin:10px 0;text-align:right}.rd-g b{display:block;font-size:19px;margin-bottom:4px}.rd-g small{display:block;font-size:14px;line-height:1.7}`;document.head.appendChild(css);
-const bar=(s)=>'⭐'.repeat((s==5?[pr(5,'write')>=60,pr(5,'spell')>=60,pr(5,'sent')>=60]:[pr(s,'syl')>=60,pr(s,'build')>=60,pr(s,'read')>=60]).filter(Boolean).length)||'☆';
+const KEYS=s=>s==5?['write','spell','sent','dsent','copy']:['syl','build','read','write','dict'];
+const bar=(s)=>'⭐'.repeat(KEYS(s).filter(k=>pr(s,k)>=60).length)||'☆';
 window.rdHome=function(){
  show(`<div class="top"><button class="sp" onclick="rdBack()">›</button><h3>نقرأ</h3><span></span></div>
  <p class="sub">نركّب الحرف مع الحركة فيصير مقطعًا، ثم نركّب المقاطع فتصير كلمة. مرحلة بعد مرحلة.</p>
@@ -98,7 +101,9 @@ window.rdStage=function(n){const s=ST[n-1];
  <button class="btn" onclick="rdLearn(${n})">1. نتعرّف على المقاطع ${pr(n,'learn')?'✓':''}</button>
  <button class="btn alt" onclick="rdSyl(${n})">2. نسمع ونختار المقطع ${pr(n,'syl')>=60?'✓':''}</button>
  <button class="btn alt" onclick="rdBuild(${n})">3. نركّب الكلمة ${pr(n,'build')>=60?'✓':''}</button>
- <button class="btn alt" onclick="rdRead(${n})">4. نقرأ الكلمة ونختار الصورة ${pr(n,'read')>=60?'✓':''}</button>`);
+ <button class="btn alt" onclick="rdRead(${n})">4. نقرأ الكلمة ونختار الصورة ${pr(n,'read')>=60?'✓':''}</button>
+ <button class="btn alt" onclick="rdWr(${n})">5. نكتب وننسخ ${pr(n,'write')>=60?'✓':''}</button>
+ <button class="btn alt" onclick="rdDict(${n})">6. إملاء: نسمع ونكتب الكلمة ${pr(n,'dict')>=60?'✓':''}</button>`);
 };
 window.rdLearn=function(n,i){const s=ST[n-1];
  show(`<div class="top"><button class="sp" onclick="rdStage(${n})">›</button><h3>المقاطع</h3><span></span></div>
@@ -157,8 +162,8 @@ function rdRQ(){const z=window._rr;if(!z)return rdHome();
 }
 window.rdParent=function(){
  show(`<div class="top"><button class="sp" onclick="rdHome()">›</button><h3>للأهل</h3><span></span></div>
- <p class="sub">الطريقة المتبعة في كتب الصف الأول: الطريقة الصوتية التركيبية. في كل مرحلة أربعة أو خمسة أحرف وحركة واحدة، ثم مقاطع، ثم كلمات.</p>
- ${ST.map(s=>`<div class="rd-g"><b>المرحلة ${s.n}: ${s.adv?'متقدمة':s.letters} · ${s.mark}</b><small>${s.goal}</small><small>${s.adv?`${pr(5,'write')>=60?'✅':'⬜'} يكتب الأحرف &nbsp; ${pr(5,'spell')>=60?'✅':'⬜'} يكتب الكلمة بالحروف &nbsp; ${pr(5,'sent')>=60?'✅':'⬜'} يقرأ الجملة`:`${pr(s.n,'syl')>=60?'✅':'⬜'} يقرأ المقاطع &nbsp; ${pr(s.n,'build')>=60?'✅':'⬜'} يركّب الكلمة &nbsp; ${pr(s.n,'read')>=60?'✅':'⬜'} يقرأ الكلمة ويختار صورتها`}</small>${s.n>P.open?`<button class="btn alt" style="margin-top:8px" onclick="P_open(${s.n})">فتح هذه المرحلة</button>`:''}</div>`).join('')}
+ <p class="sub">الطريقة المتبعة في كتب الصف الأول: الطريقة الصوتية التركيبية. في كل مرحلة أربعة أو خمسة أحرف وحركة واحدة، ثم مقاطع، ثم كلمات، ثم كتابة الأحرف ونسخ الكلمات، ثم إملاء.</p>
+ ${ST.map(s=>`<div class="rd-g"><b>المرحلة ${s.n}: ${s.adv?'متقدمة':s.letters} · ${s.mark}</b><small>${s.goal}</small><small>${s.adv?`${pr(5,'write')>=60?'✅':'⬜'} يكتب الأحرف &nbsp; ${pr(5,'spell')>=60?'✅':'⬜'} إملاء كلمة &nbsp; ${pr(5,'sent')>=60?'✅':'⬜'} يقرأ الجملة &nbsp; ${pr(5,'dsent')>=60?'✅':'⬜'} إملاء جملة &nbsp; ${pr(5,'copy')>=60?'✅':'⬜'} ينسخ جملة`:`${pr(s.n,'syl')>=60?'✅':'⬜'} يقرأ المقاطع &nbsp; ${pr(s.n,'build')>=60?'✅':'⬜'} يركّب الكلمة &nbsp; ${pr(s.n,'read')>=60?'✅':'⬜'} يقرأ الكلمة ويختار صورتها &nbsp; ${pr(s.n,'write')>=60?'✅':'⬜'} يكتب وينسخ &nbsp; ${pr(s.n,'dict')>=60?'✅':'⬜'} إملاء`}</small>${s.n>P.open?`<button class="btn alt" style="margin-top:8px" onclick="P_open(${s.n})">فتح هذه المرحلة</button>`:''}</div>`).join('')}
  <p class="small">كل مرحلة تُفتح بعد أن ينهي الطفل المقاطع والتركيب بنجاح، وللأهل أن يفتحوها مبكرًا.</p>`);
 };
 window.P_open=function(n){P.open=Math.max(P.open,n);sv();rdParent()};
@@ -168,14 +173,16 @@ window.rdStage5=function(){
  <div class="rd-g"><b>هدف المرحلة</b><small>${ST[4].goal}</small></div>
  <button class="btn" onclick="rdWrite()">1. نكتب الحرف ${pr(5,'write')>=60?'✓':''}</button>
  <button class="btn alt" onclick="rdSpell()">2. نسمع ونرتّب الحروف ${pr(5,'spell')>=60?'✓':''}</button>
- <button class="btn alt" onclick="rdSent()">3. نقرأ الجملة ${pr(5,'sent')>=60?'✓':''}</button>`)};
+ <button class="btn alt" onclick="rdSent()">3. نقرأ الجملة ${pr(5,'sent')>=60?'✓':''}</button>
+ <button class="btn alt" onclick="rdDSent()">4. إملاء: نسمع ونرتّب الجملة ${pr(5,'dsent')>=60?'✓':''}</button>
+ <button class="btn alt" onclick="rdCopyS()">5. ننسخ جملة ${pr(5,'copy')>=60?'✓':''}</button>`)};
 window.rdWrite=function(){window._rw={l:sh(LET5).slice(0,5),i:0};rdWQ()};
 function rdWQ(){const z=window._rw;if(!z)return rdHome();
  if(z.i>=z.l.length){setp(5,'write',100);try{fanfare();confetti()}catch(e){}
   show(`<div class="spacer"></div><h1 style="text-align:center">أحسنت!</h1><p class="say">كتبنا ${z.l.length} أحرف</p><div class="spacer"></div><button class="btn" onclick="rdWrite()">نكتب أحرفًا أخرى</button><button class="btn alt" onclick="rdStage5()">المرحلة 5</button>`);say('أحسنت!');return}
  const c=z.l[z.i],x=byC[c];
  show(`<div class="top"><button class="sp" onclick="rdStage5()">›</button><div class="bar"><i style="width:${z.i/z.l.length*100}%"></i></div></div><p class="say">اكتب الحرف <b>${c}</b></p><p class="sub">نبدأ من الأعلى ونكتب بين السطرين.</p>
- <div style="position:relative;flex:none;margin:8px auto;width:300px;height:250px;background:#fff;border:3px solid var(--line);border-radius:20px;touch-action:none"><div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:170px;color:#dfe7ef;line-height:1;font-weight:700">${c}</div><div style="position:absolute;left:12px;right:12px;top:62px;border-top:2px dashed #b9c8d6"></div><div style="position:absolute;left:12px;right:12px;bottom:62px;border-top:2px dashed #b9c8d6"></div><canvas id="rdc" width="300" height="250" style="position:absolute;inset:0;touch-action:none"></canvas></div>
+ <div style="position:relative;flex:none;margin:8px auto;width:300px;height:250px;background:#fff;border:3px solid var(--line);border-radius:20px;touch-action:none"><div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:170px;color:#c3cfdd;line-height:1;font-weight:700">${c}</div><div style="position:absolute;left:12px;right:12px;top:62px;border-top:2px dashed #b9c8d6"></div><div style="position:absolute;left:12px;right:12px;bottom:62px;border-top:2px dashed #b9c8d6"></div><canvas id="rdc" width="300" height="250" style="position:absolute;inset:0;touch-action:none"></canvas></div>
  <div class="row"><button class="btn alt" style="margin:0" onclick="rdClear()">امسح</button><button class="btn alt" style="margin:0" onclick="say('${x.name}')">🔊 اسم الحرف</button></div>
  <button class="btn" onclick="rdWDone()">انتهيت</button>`);
  const cv=$('#rdc'),g=cv.getContext('2d');g.lineWidth=12;g.lineCap='round';g.lineJoin='round';g.strokeStyle='#2563eb';let d=false,ink=0;
@@ -189,10 +196,10 @@ function rdWQ(){const z=window._rw;if(!z)return rdHome();
 window.rdWDone=function(){if((window._rdink||0)<8){say('اكتب الحرف أولًا');return}good();window._rw.i++;rdWQ()};
 window.rdSpell=function(){window._rs={w:sh(WL).slice(0,5),i:0,sc:0};rdSPQ()};
 function rdSPQ(){const z=window._rs;if(!z)return rdHome();
- if(z.i>=z.w.length){setp(5,'spell',Math.round(z.sc/z.w.length*100));try{fanfare();confetti()}catch(e){}
-  show(`<div class="spacer"></div><h1 style="text-align:center">أحسنت!</h1><p class="sub num">${z.sc} / ${z.w.length}</p><div class="spacer"></div><button class="btn" onclick="rdSpell()">نلعب مرة ثانية</button><button class="btn alt" onclick="rdStage5()">المرحلة 5</button>`);say('أحسنت!');return}
+ if(z.i>=z.w.length){const nn=z.n||5,kk=z.key||'spell';setp(nn,kk,Math.round(z.sc/z.w.length*100));try{fanfare();confetti()}catch(e){}
+  show(`<div class="spacer"></div><h1 style="text-align:center">أحسنت!</h1><p class="sub num">${z.sc} / ${z.w.length}</p><div class="spacer"></div><button class="btn" onclick="${nn===5?'rdSpell()':'rdDict('+nn+')'}">نلعب مرة ثانية</button><button class="btn alt" onclick="${nn===5?'rdStage5()':'rdStage('+nn+')'}">رجوع</button>`);say('أحسنت!');return}
  const w=z.w[z.i],ls=[...strip(w[0])];let nx=0,errs=0;
- show(`<div class="top"><button class="sp" onclick="rdStage5()">›</button><div class="bar"><i style="width:${z.i/z.w.length*100}%"></i></div></div><p class="say">اسمع واكتب الكلمة بالحروف</p><div class="rd-pic">${w[2]}</div><div style="text-align:center"><button class="btn alt" style="width:auto;padding:10px 22px" onclick="say('${w[0]}')">🔊 اسمع الكلمة</button></div>
+ show(`<div class="top"><button class="sp" onclick="${(z.n||5)===5?'rdStage5()':'rdStage('+z.n+')'}">›</button><div class="bar"><i style="width:${z.i/z.w.length*100}%"></i></div></div><p class="say">اسمع واكتب الكلمة بالحروف</p><div class="rd-pic">${w[2]}</div><div style="text-align:center"><button class="btn alt" style="width:auto;padding:10px 22px" onclick="say('${w[0]}')">🔊 اسمع الكلمة</button></div>
  <div dir="rtl" style="text-align:center;min-height:96px" id="rdslots">${ls.map(()=>'<span class="rd-slot"></span>').join('')}</div><div class="spacer"></div>
  <div dir="rtl" style="display:flex;flex-wrap:wrap;gap:12px;justify-content:center">${sh(ls).map(p=>`<button class="ch rd-tile" data-p="${p}">${p}</button>`).join('')}</div><p id="rdf" class="sub" style="min-height:36px"></p>`);
  document.querySelectorAll('.rd-tile').forEach(b=>b.onclick=()=>{if(b.disabled)return;
@@ -212,6 +219,41 @@ function rdSEQ(){const z=window._rt;if(!z)return rdHome();
   if(b.dataset.w===w[0]){lock=true;b.classList.add('ok');if(first)z.sc++;good();$('#rdf').textContent='أحسنت!';say(['أحسنت!',w[0]]);setTimeout(()=>{z.i++;rdSEQ()},1700)}
   else{first=false;b.classList.add('no');bad();$('#rdf').textContent='حاول مرة ثانية';say('حاول مرة ثانية')}});
  setTimeout(()=>say('اقرأ الجملة'),200);
+}
+
+/* ===== الكتابة والنسخ والإملاء ===== */
+const CWS='position:relative;flex:none;margin:8px auto;width:100%;max-width:340px;background:#fff;border:3px solid var(--line);border-radius:20px;touch-action:none;overflow:hidden';
+function rdFin(n,key,pc,again,back){setp(n,key,pc);try{fanfare();confetti()}catch(e){}
+ show(`<div class="spacer"></div><h1 style="text-align:center">أحسنت!</h1><p class="sub" style="text-align:center">أنهيتَ هذا التمرين</p><div class="spacer"></div><button class="btn" onclick="${again}">نلعب مرة ثانية</button><button class="btn alt" onclick="${back}">رجوع</button>`);say('أحسنت!')}
+function rdCan(ghost,size,h,after,prompt,spk,back){
+ show(`<div class="top"><button class="sp" onclick="${back}">›</button><div class="bar"><i style="width:${after.pct}%"></i></div></div><p class="say">${prompt}</p><p class="sub">نكتب من اليمين إلى اليسار، والحروف تقف على السطر.</p>
+ <div style="${CWS};height:${h}px"><div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:${size}px;color:#c3cfdd;line-height:1.2;font-weight:700;direction:rtl;text-align:center;padding:0 6px">${ghost}</div><div style="position:absolute;left:12px;right:12px;bottom:${Math.round(h*.3)}px;border-top:2px dashed #b9c8d6"></div><canvas id="rdc" width="340" height="${h}" style="position:absolute;inset:0;width:100%;height:100%;touch-action:none"></canvas></div>
+ <div class="row"><button class="btn alt" style="margin:0" onclick="rdClear()">امسح</button><button class="btn alt" style="margin:0" onclick="say(${JSON.stringify(spk).replace(/"/g,"'")})">🔊 اسمع</button></div>
+ <button class="btn" onclick="rdCDone()">انتهيت</button>`);
+ const cv=$('#rdc'),g=cv.getContext('2d');g.lineWidth=11;g.lineCap='round';g.lineJoin='round';g.strokeStyle='#2563eb';let d=false,ink=0;
+ const pt=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*340/r.width,(e.clientY-r.top)*h/r.height]};
+ cv.onpointerdown=e=>{d=true;const[p,q]=pt(e);g.beginPath();g.moveTo(p,q);g.lineTo(p+.1,q+.1);g.stroke();cv.setPointerCapture(e.pointerId)};
+ cv.onpointermove=e=>{if(!d)return;const[p,q]=pt(e);g.lineTo(p,q);g.stroke();ink++;window._rdink=ink};
+ cv.onpointerup=cv.onpointercancel=()=>{d=false};
+ window._rdink=0;window.rdClear=()=>{g.clearRect(0,0,340,h);window._rdink=0;ink=0};
+ window._rdnext=after.fn;setTimeout(()=>say(spk),250)}
+window.rdCDone=function(){if((window._rdink||0)<8){say('اكتب أولًا');return}good();window._rdnext()};
+window.rdWr=function(n){const s=ST[n-1];const items=s.letters.split(' ').map(c=>({g:c,sz:150,h:230,p:'اكتب الحرف <b>'+c+'</b>',sp:['اكتب الحرف',byC[c]?byC[c].name:c]})).concat(sh(s.words).slice(0,2).map(w=>({g:w[0],sz:84,h:190,p:'انسخ الكلمة',sp:['انسخ الكلمة',w[0]]})));
+ let i=0;const go=()=>{if(i>=items.length)return rdFin(n,'write',100,'rdWr('+n+')','rdStage('+n+')');const t=items[i];rdCan(t.g,t.sz,t.h,{pct:i/items.length*100,fn:()=>{i++;go()}},t.p,t.sp,'rdStage('+n+')')};go()};
+window.rdDict=function(n){const s=ST[n-1];window._rs={w:sh(s.words),i:0,sc:0,n:n,key:'dict'};rdSPQ()};
+window.rdCopyS=function(){const l=sh(SENT).slice(0,2);let i=0;const go=()=>{if(i>=l.length)return rdFin(5,'copy',100,'rdCopyS()','rdStage5()');rdCan(l[i][0],54,200,{pct:i/l.length*100,fn:()=>{i++;go()}},'انسخ الجملة',['انسخ الجملة',l[i][0]],'rdStage5()')};go()};
+window.rdDSent=function(){window._rd={w:sh(SENT),i:0,sc:0};rdDSQ()};
+function rdDSQ(){const z=window._rd;if(!z)return rdHome();
+ if(z.i>=z.w.length)return rdFin(5,'dsent',Math.round(z.sc/z.w.length*100),'rdDSent()','rdStage5()');
+ const w=z.w[z.i],ws=w[0].replace('.','').split(' '),all=ws.concat(['.']);let nx=0,errs=0;
+ show(`<div class="top"><button class="sp" onclick="rdStage5()">›</button><div class="bar"><i style="width:${z.i/z.w.length*100}%"></i></div></div><p class="say">اسمع ورتّب الكلمات</p><div style="text-align:center"><button class="btn alt" style="width:auto;padding:10px 22px" onclick="say('${w[0]}')">🔊 اسمع الجملة</button></div>
+ <div dir="rtl" style="text-align:center;min-height:84px;margin-top:10px">${all.map(()=>'<span class="rd-slot" style="min-width:64px;font-size:30px"></span>').join('')}</div><p class="small" style="text-align:center">لا ننسى النقطة (.) في آخر الجملة.</p><div class="spacer"></div>
+ <div dir="rtl" style="display:flex;flex-wrap:wrap;gap:12px;justify-content:center">${sh(all.map((p,k)=>[p,k])).map(([p,k])=>`<button class="ch rd-tile" data-k="${k}" style="font-size:34px;padding:8px 14px;min-width:64px">${p}</button>`).join('')}</div><p id="rdf" class="sub" style="min-height:36px"></p>`);
+ document.querySelectorAll('.rd-tile').forEach(b=>b.onclick=()=>{if(b.disabled)return;
+  if(+b.dataset.k===nx||(all[+b.dataset.k]===all[nx]&&b.dataset.k!=='x')){const sl=document.querySelectorAll('.rd-slot')[nx];sl.textContent=all[nx];sl.classList.add('f');b.disabled=true;b.style.opacity=.3;nx++;
+   if(nx===all.length){good();if(!errs)z.sc++;$('#rdf').textContent='أحسنت!';setTimeout(()=>say(['أحسنت!',w[0]]),400);setTimeout(()=>{z.i++;rdDSQ()},2600)}}
+  else{errs++;b.classList.add('no');bad();setTimeout(()=>b.classList.remove('no'),500);$('#rdf').textContent='حاول مرة ثانية';say('حاول مرة ثانية')}});
+ setTimeout(()=>say(['اسمع ورتّب الكلمات',w[0]]),200);
 }
 const BTN='<button class="btn" style="background:linear-gradient(135deg,#f59e0b,#ea580c);box-shadow:0 5px 0 #c2410c" onclick="rdHome()">📖 نقرأ: القراءة للصف الأول</button>';
 const _w=window.welcome;window.welcome=function(){_w.apply(this,arguments);const b=[...document.querySelectorAll('#app button,button')].find(x=>(x.getAttribute('onclick')||'')==='basics()');if(b)b.insertAdjacentHTML('beforebegin',BTN)};
@@ -270,6 +312,7 @@ const W=()=>{const b=[];return{b,u8:n=>b.push(Math.max(0,Math.min(255,n|0))),u16
  mask:l=>{let m=0;(l||[]).forEach(c=>{const i=L.findIndex(x=>x.c===c);if(i>=0)m+=Math.pow(2,i)});b.push(Math.floor(m/16777216)&255,(m>>>16)&255,(m>>>8)&255,m&255)}}};
 const R=a=>{let i=0;return{u8:()=>a[i++]||0,u16:()=>((a[i++]||0)<<8)|(a[i++]||0),str:()=>{const n=a[i++]||0;const s=TD.decode(new Uint8Array(a.slice(i,i+n)));i+=n;return s},
  mask:()=>{const m=((a[i]||0)*16777216)+((a[i+1]||0)<<16)+((a[i+2]||0)<<8)+(a[i+3]||0);i+=4;return L.filter((x,j)=>Math.floor(m/Math.pow(2,j))%2).map(x=>x.c)}}};
+const RX=[[1,'write'],[1,'dict'],[2,'write'],[2,'dict'],[3,'write'],[3,'dict'],[4,'write'],[4,'dict'],[5,'dsent'],[5,'copy']];
 const CH=['🧸','🚗','🪁','🎠','🦄','⚽','🎨','🪀','🎸','🚂','🪅','🎪'];
 const li=c=>L.findIndex(x=>x.c===c);
 const GK=['huroofi_num_v1','huroofi_read_v1','huroofi_he_v1'],SK=['num','read','he'];
@@ -298,6 +341,7 @@ function collect(kidId){
  const P=g('huroofi_read_v1',{open:1,p:{}});w.u8(P.open||1);RS.forEach((ks,i)=>ks.forEach(a=>w.u8((((P.p||{})[i+1])||{})[a]||0)));
  const H=g('huroofi_he_v1',{known:{},lv:{},stk:[]});const hv=(window.HEB_WORLDS||[]).slice(0,10).map(x=>(H.stk||[]).includes(x.id)?2:((H.lv||{})[x.id]||1)>=2?1:0);while(hv.length<10)hv.push(0);
  for(let i=0;i<10;i+=4)w.u8((hv[i]||0)|((hv[i+1]||0)<<2)|((hv[i+2]||0)<<4)|((hv[i+3]||0)<<6));
+ RX.forEach(e=>w.u8((((P.p||{})[e[0]])||{})[e[1]]||0));
  while(w.b.length<30)w.b.push(0);return w.b}
 function pack(b){const ch=[];let acc=0,bits=0;b.forEach(x=>{acc=(acc<<8)|x;bits+=8;while(bits>=5){ch.push((acc>>(bits-5))&31);bits-=5;acc&=(1<<bits)-1}});if(bits)ch.push((acc<<(5-bits))&31);
  let c=0;ch.forEach((v,i)=>{c=(c*7+v+i)%1024});ch.push(c>>5,c&31);return ch.map(v=>AL[v]).join('').match(/.{1,4}/g).join('-')}
@@ -313,7 +357,7 @@ function unpack(t){const s=String(t||'').toUpperCase().replace(/[^A-Z2-9]/g,'');
   k.miss={};for(let n=r.u8();n>0;n--){const i=r.u8(),v=r.u8();if(L[i])k.miss[L[i].c]=v}
   k.sr={};for(let n=r.u8();n>0;n--){const i=r.u8(),iv=r.u8(),du=r.u16();if(L[i])k.sr[L[i].c]={iv,due:du}}
   o.k=k}
-  o.num=r.u8();o.open=r.u8();o.rd=[];for(let i=0;i<15;i++)o.rd.push(r.u8());o.he=[];for(let i=0;i<3;i++){const x=r.u8();for(let j=0;j<4;j++)o.he.push((x>>(2*j))&3)}}catch(e){return null}
+  o.num=r.u8();o.open=r.u8();o.rd=[];for(let i=0;i<15;i++)o.rd.push(r.u8());o.he=[];for(let i=0;i<3;i++){const x=r.u8();for(let j=0;j<4;j++)o.he.push((x>>(2*j))&3)}o.rx=RX.map(()=>r.u8())}catch(e){return null}
  return o}
 function describe(f){if(!f.v2)return describe1(f);const k=f.k;return (k?`الاسم: <b>${String(k.name).replace(/[<>&]/g,'')}</b> · الأحرف: ${k.done.length} من 28 · النجوم: ${k.stars} · الجوائز: ${(k.chests||[]).length}`:'بدون طفل')+` · مرحلة القراءة المفتوحة: ${f.open}`}
 function apply(f){if(!f.v2)return apply1(f);
@@ -324,7 +368,7 @@ function apply(f){if(!f.v2)return apply1(f);
   if(ex>=0){k.id=S0.kids[ex].id;S0.kids[ex]=k}else S0.kids.push(k);S0.cur=k.id;
   localStorage.setItem('huroofi_v1',JSON.stringify(S0));claim(k.id,S0)}
  const N=rj('huroofi_num_v1',{});N.max=f.num||5;localStorage.setItem('huroofi_num_v1',JSON.stringify(N));
- const P={open:f.open||1,p:{}};let j=0;RS.forEach((ks,i)=>ks.forEach(a=>{const v=f.rd[j++];if(v){P.p[i+1]=P.p[i+1]||{};P.p[i+1][a]=v}}));localStorage.setItem('huroofi_read_v1',JSON.stringify(P));
+ const P={open:f.open||1,p:{}};let j=0;RS.forEach((ks,i)=>ks.forEach(a=>{const v=f.rd[j++];if(v){P.p[i+1]=P.p[i+1]||{};P.p[i+1][a]=v}}));(f.rx||[]).forEach((v,i)=>{if(v){const e=RX[i];P.p[e[0]]=P.p[e[0]]||{};P.p[e[0]][e[1]]=v}});localStorage.setItem('huroofi_read_v1',JSON.stringify(P));
  const H={known:{},lv:{},stk:[]};(window.HEB_WORLDS||[]).slice(0,10).forEach((w,i)=>{const q=f.he[i]||0;if(q>=1)H.lv[w.id]=2;if(q>=2){H.stk.push(w.id);w.words.forEach(t=>H.known[t[0]]=2)}});
  if(f.he.some(x=>x))localStorage.setItem('huroofi_he_v1',JSON.stringify(H));else localStorage.removeItem('huroofi_he_v1')}
 window._pc={pack,unpack,collect};if(swapCheck())setTimeout(()=>location.reload(),0);
