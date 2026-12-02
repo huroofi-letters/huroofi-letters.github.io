@@ -386,7 +386,8 @@ const upd=()=>{const a=document.getElementById('app');let has=false;try{has=(rj(
 const ap=document.getElementById('app');if(ap)new MutationObserver(upd).observe(ap,{childList:true,subtree:true});upd();
 const PB='<div id="pcbtn"><button class="btn alt" onclick="pcHome()">🔑 رمز التقدّم / لدي رمز</button><button class="btn alt" onclick="pcOther()">👥 طفل آخر</button></div>';
 const add=()=>{if(document.getElementById('pcbtn'))return;const b=[...document.querySelectorAll('button')].find(x=>(x.getAttribute('onclick')||'')==='rdHome()');if(b)b.insertAdjacentHTML('afterend',PB)};
-const _w=window.welcome;window.welcome=function(){_w.apply(this,arguments);add()};
-const _h=window.home;window.home=function(){if(swapCheck()){location.reload();return}_h.apply(this,arguments);add()};
+const by=()=>{const a=document.getElementById('app');if(a&&!document.getElementById('pcby'))a.insertAdjacentHTML('beforeend','<p id="pcby" style="text-align:center;font-size:14px;color:#64748b;margin:14px 0 54px">بإدارة محمد عيساوي</p>')};
+const _w=window.welcome;window.welcome=function(){_w.apply(this,arguments);add();by()};
+const _h=window.home;window.home=function(){if(swapCheck()){location.reload();return}_h.apply(this,arguments);add();by()};
 
 })();
