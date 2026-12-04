@@ -486,7 +486,7 @@ function learnStep(st,prog){
   <div class="say">${x.name} <button class="sp" onclick="sayLetter('${x.c}')">🔊</button> <button class="sp" onclick="sayLetter('${x.c}',{rate:.45})">🐢</button></div>
   <div class="card"><div class="small" style="text-align:center">أشكاله في الكلمة</div>
    <div class="forms"><div><b>${f.iso}</b><small>وحده</small></div><div><b>${f.ini}</b><small>أول الكلمة</small></div><div><b>${f.mid}</b><small>وسطها</small></div><div><b>${f.fin}</b><small>آخرها</small></div></div></div>
-  <div class="card"><div class="word"><span class="em">${x.emoji}</span><span>${x.word}</span><button class="sp" onclick="say('${x.word}')">🔊</button></div></div>
+  <div class="card"><div class="word"><span class="em">${x.emoji}</span><span>${x.word}</span><button class="sp" onclick="sayWord('${x.c}')">🔊</button></div></div>
   ${letterSongCard(x.c)}
   <div class="card"><div class="small" style="text-align:center">اضغط واسمع الحركات</div>
    <div class="hk">${curH().map(h=>`<button onclick="say('${x.c}${h[0]}')">${x.c}${h[0]}<small>${h[1]}</small></button>`).join('')}</div></div>
@@ -494,11 +494,21 @@ function learnStep(st,prog){
   setTimeout(()=>sayLetter(x.c),300);
 }
 const LAUD={'ا':'letters/1-alef.mp3','ب':'letters/2-ba.mp3','ت':'letters/3-ta.mp3','ث':'letters/4-tha.mp3','ج':'letters/5-jeem.mp3','ح':'letters/6-hha.mp3','خ':'letters/7-kha.mp3','د':'letters/8-dal.mp3','ذ':'letters/9-dhal.mp3','ر':'letters/10-ra.mp3','ز':'letters/11-zay.mp3','س':'letters/12-seen.mp3','ش':'letters/13-sheen.mp3','ص':'letters/14-sad.mp3','ض':'letters/15-dad.mp3','ط':'letters/16-tta.mp3','ظ':'letters/17-zza.mp3','ع':'letters/18-ain.mp3','غ':'letters/19-ghain.mp3','ف':'letters/20-fa.mp3','ق':'letters/21-qaf.mp3','ك':'letters/22-kaf.mp3','ل':'letters/23-lam.mp3','م':'letters/24-meem.mp3','ن':'letters/25-noon.mp3','ه':'letters/26-ha.mp3','و':'letters/27-waw.mp3','ي':'letters/28-ya.mp3'};
-function sayLetter(c,o){const x=byC[c];const f=LAUD[c];
+const WAUD={'ا':'words/1-01-arnab.mp3','ب':'words/2-02-batta.mp3','ت':'words/3-03-tuffaha.mp3','ث':'words/4-04-tha3lab.mp3','ج':'words/5-05-jamal.mp3','ح':'words/6-06-hissan.mp3','خ':'words/7-07-kharouf.mp3','د':'words/8-08-dajaja.mp3','ذ':'words/9-09-dhura.mp3','ر':'words/10-10-risha.mp3','ز':'words/11-11-zarafa.mp3','س':'words/12-12-samaka.mp3','ش':'words/13-13-shams.mp3','ص':'words/14-14-saroukh.mp3','ض':'words/15-15-difda3.mp3','ط':'words/16-16-ta2ira.mp3','ظ':'words/17-17-zarf.mp3','ع':'words/18-18-3inab.mp3','غ':'words/19-19-ghayma.mp3','ف':'words/20-20-fil.mp3','ق':'words/21-21-qamar.mp3','ك':'words/22-22-kitab.mp3','ل':'words/23-23-laymoun.mp3','م':'words/24-24-mawza.mp3','ن':'words/25-25-nahla.mp3','ه':'words/26-26-hadiyya.mp3','و':'words/27-27-warda.mp3','ي':'words/28-28-yad.mp3'};
+function sayWord(c,o){const x=byC[c];const f=WAUD[c];
  if(f){try{const tok=++sayTok;try{curA&&curA.pause()}catch(e){}
   if('speechSynthesis' in window)speechSynthesis.cancel();duck(.03);
   const a=new Audio(f);curA=a;a.playbackRate=(o&&o.rate&&o.rate<.6)?.75:1;
   a.onended=()=>{if(tok!==sayTok)return;duck(.07)};
+  a.onerror=()=>{if(tok!==sayTok)return;curA=null;say([x.word],o)};
+  const pr=a.play();if(pr&&pr.catch)pr.catch(()=>{});}catch(e){}return}
+ say([x.word],o)}
+
+function sayLetter(c,o){const x=byC[c];const f=LAUD[c];
+ if(f){try{const tok=++sayTok;try{curA&&curA.pause()}catch(e){}
+  if('speechSynthesis' in window)speechSynthesis.cancel();duck(.03);
+  const a=new Audio(f);curA=a;a.playbackRate=(o&&o.rate&&o.rate<.6)?.75:1;
+  a.onended=()=>{if(tok!==sayTok)return;sayWord(c,o)};
   a.onerror=()=>{if(tok!==sayTok)return;curA=null;say(['هذا حرف '+x.name,x.name,c+FATHA,x.word+'. تبدأ بحرف '+x.name],o)};
   const pr=a.play();if(pr&&pr.catch)pr.catch(()=>{});}catch(e){}return}
  say(['هذا حرف '+x.name,x.name,c+FATHA,x.word+'. تبدأ بحرف '+x.name],o)}
