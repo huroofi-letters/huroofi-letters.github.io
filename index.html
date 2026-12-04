@@ -493,12 +493,12 @@ function learnStep(st,prog){
   <button class="btn" onclick="next()">متابعة</button>`);
   setTimeout(()=>sayLetter(x.c),300);
 }
-const LAUD={};
+const LAUD={'ا':'letters/1-alef.mp3','ب':'letters/2-ba.mp3','ت':'letters/3-ta.mp3','ث':'letters/4-tha.mp3','ج':'letters/5-jeem.mp3','ح':'letters/6-hha.mp3','خ':'letters/7-kha.mp3','د':'letters/8-dal.mp3','ذ':'letters/9-dhal.mp3','ر':'letters/10-ra.mp3','ز':'letters/11-zay.mp3','س':'letters/12-seen.mp3','ش':'letters/13-sheen.mp3','ص':'letters/14-sad.mp3','ض':'letters/15-dad.mp3','ط':'letters/16-tta.mp3','ظ':'letters/17-zza.mp3','ع':'letters/18-ain.mp3','غ':'letters/19-ghain.mp3','ف':'letters/20-fa.mp3','ق':'letters/21-qaf.mp3','ك':'letters/22-kaf.mp3','ل':'letters/23-lam.mp3','م':'letters/24-meem.mp3','ن':'letters/25-noon.mp3','ه':'letters/26-ha.mp3','و':'letters/27-waw.mp3','ي':'letters/28-ya.mp3'};
 function sayLetter(c,o){const x=byC[c];const f=LAUD[c];
  if(f){try{const tok=++sayTok;try{curA&&curA.pause()}catch(e){}
   if('speechSynthesis' in window)speechSynthesis.cancel();duck(.03);
   const a=new Audio(f);curA=a;
-  a.onended=()=>{if(tok!==sayTok)return;duck(.07)};
+  a.onended=()=>{if(tok!==sayTok)return;say([x.word+'. تبدأ بحرف '+x.name],o)};
   a.onerror=()=>{if(tok!==sayTok)return;curA=null;say(['هذا حرف '+x.name,x.name,c+FATHA,x.word+'. تبدأ بحرف '+x.name],o)};
   const pr=a.play();if(pr&&pr.catch)pr.catch(()=>{});}catch(e){}return}
  say(['هذا حرف '+x.name,x.name,c+FATHA,x.word+'. تبدأ بحرف '+x.name],o)}
