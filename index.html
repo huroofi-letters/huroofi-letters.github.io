@@ -493,7 +493,15 @@ function learnStep(st,prog){
   <button class="btn" onclick="next()">متابعة</button>`);
   setTimeout(()=>sayLetter(x.c),300);
 }
-function sayLetter(c,o){const x=byC[c];say(['هذا حرف '+x.name,x.name,c+FATHA,x.word+'. تبدأ بحرف '+x.name],o)}
+const LAUD={};
+function sayLetter(c,o){const x=byC[c];const f=LAUD[c];
+ if(f){try{const tok=++sayTok;try{curA&&curA.pause()}catch(e){}
+  if('speechSynthesis' in window)speechSynthesis.cancel();duck(.03);
+  const a=new Audio(f);curA=a;
+  a.onended=()=>{if(tok!==sayTok)return;duck(.07)};
+  a.onerror=()=>{if(tok!==sayTok)return;curA=null;say(['هذا حرف '+x.name,x.name,c+FATHA,x.word+'. تبدأ بحرف '+x.name],o)};
+  const pr=a.play();if(pr&&pr.catch)pr.catch(()=>{});}catch(e){}return}
+ say(['هذا حرف '+x.name,x.name,c+FATHA,x.word+'. تبدأ بحرف '+x.name],o)}
 function explore(c){
   SS={lessons:[],nn:[],steps:[{t:'learn',c}],i:0,stars:0,k:kid(),explore:true};
   next();
