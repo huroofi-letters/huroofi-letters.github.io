@@ -385,7 +385,7 @@ function home(){
   <button class="btn alt" onclick="basics()">عالمي الصغير: ألوان وأشكال وأشياء</button>
   <button class="btn" style="background:linear-gradient(135deg,#f59e0b,#ef4444);box-shadow:0 5px 0 #b91c1c" onclick="readHome()"><span class="e">${k.done.length?'📖':'🔒'}</span>أقرأ: المقاطع الطويلة${k.done.length?'':` <span class="small">(تُفتح بعد أول حرف)</span>`}</button>
   <button class="btn" style="background:linear-gradient(135deg,#0ea5e9,#0d9488);box-shadow:0 5px 0 #0f766e" onclick="wgHome()"><span class="e">💬</span>كلماتي: عكسها ومعناها ومذكر ومؤنث</button>
-  <button class="btn" style="background:linear-gradient(135deg,#475569,#1e293b);box-shadow:0 5px 0 #0f172a" onclick="rtHome()"><span class="e">🧑‍🏫</span>فحص القراءة: الصف الثاني (للمعلم)</button>
+  <button class="btn" style="background:linear-gradient(135deg,#475569,#1e293b);box-shadow:0 5px 0 #0f172a" onclick="rtGate()"><span class="e">🧑‍🏫</span>فحص القراءة: الصف الثاني (للمعلم)</button>
   <h3 style="margin-top:22px">خريطة الأحرف (${k.done.length}/28)</h3>
   <div class="map">${L.map(x=>`<span class="${k.done.includes(x.c)?'d':lessons.includes(x.c)?'n':''}" onclick="${k.done.includes(x.c)?`explore('${x.c}')`:''}">${x.c}${k.done.includes(x.c)?`<small>${x.emoji}</small>`:''}</span>`).join('')}</div>
   <h3 style="margin-top:16px">الأرقام (${k.nums.length}/10)</h3>
@@ -1091,6 +1091,27 @@ let RT=null;
 const rtShow=h=>{show('');if(RT&&RT.iv){clearInterval(RT.iv);RT.iv=null;RT.on=false}app.innerHTML=h;window.scrollTo(0,0)};
 const rtTime=()=>{const s=RT?RT.secs:0;return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 const rtEsc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const RTGATE='2ba753b8055b16b388fcaeeacee022c1c9cd778de0bc1ca20694256ba792d8e0';
+async function rtGate(){
+ let ok=false;try{ok=localStorage.getItem('huroofi_teacher')===RTGATE}catch(e){}
+ if(ok){rtHome();return}
+ rtShow(`<div class="top"><button class="sp" onclick="home()">›</button><h3>فحص القراءة 🧑‍🏫</h3><span></span></div>
+ <div class="card" style="text-align:center">
+ <div style="font-size:42px">🔒</div>
+ <h3>هذا القسم للمعلم فقط</h3>
+ <p class="small">أدخل رمز المعلم للدخول. يُحفظ الدخول على هذا الجهاز فقط.</p>
+ <input id="rtc" type="password" inputmode="numeric" autocomplete="off" style="width:220px;text-align:center;font-size:24px;padding:10px;border:2px solid #cbd5e1;border-radius:12px;margin:6px 0" placeholder="••••••••">
+ <div id="rtm" style="color:#dc2626;min-height:24px;margin:6px 0;font-weight:bold"></div>
+ <button class="btn" id="rtb"><span class="e">🔓</span>دخول</button>
+ </div>`);
+ document.getElementById('rtb').onclick=async()=>{
+  const raw=document.getElementById('rtc').value.normalize('NFKC').replace(/[\s​-‏﻿‪-‮⁦-⁩]/g,'').replace(/[٠-٩]/g,c=>String(c.charCodeAt(0)-1632)).replace(/[۰-۹]/g,c=>String(c.charCodeAt(0)-1776));
+  const hh=await sha(raw);
+  if(hh===RTGATE){try{localStorage.setItem('huroofi_teacher',hh)}catch(e){}rtHome()}else document.getElementById('rtm').textContent='الرمز غير صحيح. حاول مرة أخرى';
+ };
+ document.getElementById('rtc').addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('rtb').click()});
+ setTimeout(()=>{const i=document.getElementById('rtc');if(i)i.focus()},100);
+}
 function rtHome(){
  rtShow(`<div class="top"><button class="sp" onclick="home()">›</button><h3>فحص القراءة 🧑‍🏫</h3><span></span></div>
  <div class="say">الصف الثاني — حسب معايير المستوى: دقة القراءة (من 20 كلمة) وزمن التنفيذ</div>
