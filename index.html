@@ -385,6 +385,7 @@ function home(){
   <button class="btn alt" onclick="basics()">عالمي الصغير: ألوان وأشكال وأشياء</button>
   <button class="btn" style="background:linear-gradient(135deg,#f59e0b,#ef4444);box-shadow:0 5px 0 #b91c1c" onclick="readHome()"><span class="e">${k.done.length?'📖':'🔒'}</span>أقرأ: المقاطع الطويلة${k.done.length?'':` <span class="small">(تُفتح بعد أول حرف)</span>`}</button>
   <button class="btn" style="background:linear-gradient(135deg,#0ea5e9,#0d9488);box-shadow:0 5px 0 #0f766e" onclick="wgHome()"><span class="e">💬</span>كلماتي: عكسها ومعناها ومذكر ومؤنث</button>
+  <button class="btn" style="background:linear-gradient(135deg,#475569,#1e293b);box-shadow:0 5px 0 #0f172a" onclick="rtHome()"><span class="e">🧑‍🏫</span>فحص القراءة: الصف الثاني (للمعلم)</button>
   <h3 style="margin-top:22px">خريطة الأحرف (${k.done.length}/28)</h3>
   <div class="map">${L.map(x=>`<span class="${k.done.includes(x.c)?'d':lessons.includes(x.c)?'n':''}" onclick="${k.done.includes(x.c)?`explore('${x.c}')`:''}">${x.c}${k.done.includes(x.c)?`<small>${x.emoji}</small>`:''}</span>`).join('')}</div>
   <h3 style="margin-top:16px">الأرقام (${k.nums.length}/10)</h3>
@@ -1076,6 +1077,139 @@ function gateScreen(msg,withCode,cfg){
     if(ok)return start();return gateScreen('أدخل رمز الدخول',true,cfg)}
   start();
 })();
+
+// ====== فحص القراءة: الصف الثاني (للمعلم) ======
+document.head.insertAdjacentHTML('beforeend','<style>.rtw{background:#fff;border:3px solid #e2e8f0;border-radius:14px;padding:14px 6px;font-size:23px;font-weight:700;text-align:center;cursor:pointer;user-select:none}.rtw.err{border-color:#ef4444;background:#fee2e2;text-decoration:line-through}.rtg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}.rtw2{cursor:pointer;padding:2px 4px;border-radius:8px}.rtw2.err{background:#fecaca;text-decoration:line-through}.rtpass{font-size:25px;line-height:2.2;font-weight:600;text-align:right}.vchip{display:inline-block;border-radius:999px;padding:4px 14px;font-weight:700;color:#fff}.vok{background:#16a34a}.vmid{background:#f59e0b}.vbad{background:#dc2626}@media print{.top,.noprint{display:none!important}}</style>');
+const RTSETS=[
+ {n:'المجموعة 1',w:['مُقْتَرِب','مُهَنْدِس','مُظْهِر','اِنْتَظَرَ','مُسْتَطِيل','الْوَرْدَة','الْمَدَارِس','الْأَرْبِعَاء','اِسْتِحْمَام','الْمُتَحَرِّكَة','اِجْتِمَاعَات','خَوْف','فَأْر','غَسِيل','نَظِير','رَئِيس','سُكَّر','ضَعِيف','مُكَعَّب','قَفَزَ']},
+ {n:'المجموعة 2',w:['حَرَاشِف','اِسْتِهْلَاك','اِسْتِحَالَات','الْمُسْتَخْدَم','الْمُتَفَرِّغَة','وَتِير','قَاحِل','اِنْتَظَمَ','الْوِسَادَة','يَقْتَحِم','زَعْفَرَان','تَصْلِيح','ظَنُون','تَطْعِيم','سَبِيل','يَائِس','فَخْم','زَئِير','حِنَاء','مُمَيِّز']}];
+const RTPASS='اِشْتَرَتِ الْأُمُّ لِابْنَتِهَا رَنَا أَرْنَبًا صَغِيرًا، فَفَرِحَتْ رَنَا كَثِيرًا.\nأَحْضَرَتْ رَنَا عُلْبَةً كَبِيرَةً مِنَ الْكَرْتُونِ، فَرَشَتْ فِي دَاخِلِهَا قِطْعَةَ قُمَاشٍ، ثُمَّ وَضَعَتِ الْعُلْبَةَ بِجَانِبِ سَرِيرِهَا وَقَالَتْ لِلْأَرْنَبِ: "يَا عَزِيزِي لَقَدْ صَنَعْتُ لَكَ غُرْفَةَ نَوْمٍ جَمِيلَةً".\nعِنْدَمَا جَاءَ اللَّيْلُ، جَلَسَتْ رَنَا عَلَى بِسَاطٍ صَغِيرٍ فِي غُرْفَتِهَا تَرْسُمُ، وَالْأَرْنَبُ بِجَانِبِهَا. وَضَعَتْ رَنَا جَزَرَةً أَمَامَ الْأَرْنَبِ. حَمَلَ الْأَرْنَبُ الْجَزَرَةَ وَصَارَ يَأْكُلُ وَهُوَ يَدُورُ فِي الْغُرْفَةِ.\nبَعْدَ أَنِ انْتَهَتْ رَنَا مِنَ الرَّسْمِ، نَظَرَتْ حَوْلَهَا فَرَأَتْ قِطَعَ الْجَزَرِ تَمْلَأُ أَرْضَ الْغُرْفَةِ. نَظَرَتْ رَنَا إِلَى الْأَرْنَبِ وَقَالَتْ: الْآنَ فَهِمْتُ يَا عَزِيزِي، أَنْتَ بِحَاجَةٍ إِلَى غُرْفَةِ طَعَامٍ أَيْضًا. نَظَّفَتْ رَنَا الْأَرْضَ وَوَضَعَتِ الْأَرْنَبَ فِي الْعُلْبَةِ لِيَنَامَ. ذَهَبَتْ رَنَا لِكَيْ تَنَامَ وَهِيَ تُفَكِّرُ كَيْفَ سَتَصْنَعُ غُرْفَةَ الطَّعَامِ لِصَدِيقِهَا الْجَدِيدِ.';
+const RTCRIT={
+ a:{n:'المعيار أ',acc:[[17,20,'سليم'],[10,16,'غير سليم'],[0,9,'غير سليم، يدل على صعوبة كبيرة']],time:143,tl:'سليم: حتى 143 ثانية (2:23 دقيقة)؛ غير سليم: 144 ثانية فما فوق'},
+ b:{n:'المعيار ب',acc:[[16,20,'سليم'],[9,15,'غير سليم'],[0,8,'غير سليم، يدل على صعوبة كبيرة']],time:144,tl:'سليم: حتى 144 ثانية (2:24 دقيقة)؛ غير سليم: 145 ثانية فما فوق'}};
+let RT=null;
+const rtShow=h=>{show('');if(RT&&RT.iv){clearInterval(RT.iv);RT.iv=null;RT.on=false}app.innerHTML=h;window.scrollTo(0,0)};
+const rtTime=()=>{const s=RT?RT.secs:0;return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const rtEsc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function rtHome(){
+ rtShow(`<div class="top"><button class="sp" onclick="home()">›</button><h3>فحص القراءة 🧑‍🏫</h3><span></span></div>
+ <div class="say">الصف الثاني — حسب معايير المستوى: دقة القراءة (من 20 كلمة) وزمن التنفيذ</div>
+ <div class="card"><div class="small">اسم التلميذ (اختياري)</div><input type="text" id="rtname" placeholder="لا يُحفظ الاسم في التطبيق" style="margin:8px 0"></div>
+ <h3>مهمة بطاقات الكلمات (20 كلمة)</h3>
+ <button class="btn" onclick="rtStart('cards',0,'a')">🃏 ${RTSETS[0].n}</button>
+ <button class="btn" onclick="rtStart('cards',1,'a')">🃏 ${RTSETS[1].n}</button>
+ <h3>مهمة قراءة النص</h3>
+ <button class="btn" style="background:linear-gradient(135deg,#f59e0b,#ef4444);box-shadow:0 5px 0 #b91c1c" onclick="rtStart('pass',0,'b')">📖 نص «الأرنب»</button>
+ <p class="small">تعمل كل مهمة بمعيارها (أ/ب) ويمكن تبديله داخل الفحص. لا تُحفظ أي بيانات: الاسم والنتيجة يختفيان عند الخروج.</p>`);
+}
+function rtStart(task,set,crit){
+ const nm=(document.getElementById('rtname')||{value:''}).value.trim();
+ RT={task,set,crit,name:nm,err:new Set(),secs:0,on:false,iv:null};
+ rtRun();
+}
+function rtRun(){
+ const taskName=RT.task==='cards'?('بطاقات الكلمات — '+RTSETS[RT.set].n):'نص «الأرنب»';
+ rtShow(`<div class="top"><button class="sp" onclick="if(confirm('إلغاء الفحص؟ لن تُحفظ النتيجة'))rtHome()">›</button><h3>${taskName}</h3><span></span></div>
+ <div class="card" style="text-align:center">
+  <div style="font-size:44px;font-weight:700;color:var(--teal2)" id="rttime">0:00</div>
+  <div class="row" style="justify-content:center;margin-top:6px">
+   <button class="btn" style="margin:0;padding:12px 22px" id="rtplay" onclick="rtTimer()">▶ بدء القراءة</button>
+   <div class="pill" style="font-size:20px">أخطاء: <b id="rterrs">0</b></div>
+  </div>
+  <div class="small">اضغط ▶ لحظة بدء التلميذ بالقراءة، واضغط على كل كلمة قرأها خطأً</div>
+ </div>
+ <div class="row" style="margin:6px 0"><div class="small" style="margin:auto 0">المعيار:</div>${['a','b'].map(c=>`<button class="btn ${RT.crit===c?'':'alt'}" style="margin:0;padding:8px 16px;font-size:15px" onclick="rtCrit('${c}')">${RTCRIT[c].n}</button>`).join('')}</div>
+ <div id="rtbox"></div>
+ <button class="btn noprint" style="background:linear-gradient(135deg,#16a34a,#15803d);box-shadow:0 5px 0 #166534" onclick="rtFinish()">✅ إنهاء الفحص</button>`);
+ rtPaint();
+}
+function rtPaint(){
+ const b=document.getElementById('rtbox');if(!b)return;
+ if(RT.task==='cards'){
+  b.innerHTML='<div class="rtg">'+RTSETS[RT.set].w.map((w,i)=>`<div class="rtw${RT.err.has(i)?' err':''}" id="rtw${i}" onclick="rtToggle(${i})">${w}</div>`).join('')+'</div>';
+ }else{
+  let i=0;
+  b.innerHTML='<div class="card rtpass">'+RTPASS.split('\n').map(p=>`<p>${p.split(/\s+/).map(w=>`<span class="rtw2${RT.err.has(i)?' err':''}" id="rtw${i}" onclick="rtToggle(${i++})">${w}</span>`).join(' ')}</p>`).join('')+'</div>';
+ }
+}
+function rtCrit(c){RT.crit=c;rtRun()}
+function rtTimer(){
+ if(!RT)return;
+ if(RT.on){clearInterval(RT.iv);RT.iv=null;RT.on=false}else{RT.iv=setInterval(()=>{RT.secs++;const t=document.getElementById('rttime');if(t)t.textContent=rtTime()},1000);RT.on=true}
+ const p=document.getElementById('rtplay');if(p)p.textContent=RT.on?'⏸ إيقاف':'▶ متابعة';
+}
+function rtToggle(i){
+ if(RT.err.has(i))RT.err.delete(i);else RT.err.add(i);
+ const el=document.getElementById('rtw'+i);if(el)el.classList.toggle('err',RT.err.has(i));
+ const c=document.getElementById('rterrs');if(c)c.textContent=RT.err.size;
+}
+function rtWords(){if(RT.task==='cards')return RTSETS[RT.set].w.filter((w,i)=>RT.err.has(i));let i=0,out=[];RTPASS.split('\n').forEach(p=>p.split(/\s+/).forEach(w=>{if(RT.err.has(i))out.push(w);i++}));return out}
+function rtVerdict(correct){for(const b of RTCRIT[RT.crit].acc)if(correct>=b[0]&&correct<=b[1])return b[2];return ''}
+const rtVClass=v=>v==='سليم'?'vok':(v.indexOf('صعوبة')>=0?'vbad':'vmid');
+function rtPlan(correct,secs,errW){
+ const v=rtVerdict(correct),tOk=secs<=RTCRIT[RT.crit].time,out=[];
+ const baseLetters=[...new Set(errW.join(' ').replace(/[ً-ْٰـ]/g,'').replace(/[^ء-ي ]/g,'').replace(/ /g,'').split(''))].slice(0,8);
+ if(v==='سليم'&&tOk)out.push('الأداء سليم في الدقة والزمن. للإثراء: قراءة نصوص أطول من مكتبة الصف مع أسئلة فهم بعد كل قراءة.');
+ if(v==='سليم'&&!tOk){out.push('الدقة سليمة لكن الزمن أطول من المعيار. الخطة: قراءة متكررة موقوتة لنفس المادة 3 مرات يوميًا مع تسجيل الزمن في كل مرة، تدريب على قراءة الكلمات الشائعة بنظرة واحدة، قراءة مزدوجة مع قارئ متمكن 10 دقائق يوميًا. يُعاد الفحص بعد أسبوعين.');out.push('لا تُدخل كلمات جديدة قبل أن تستقر سرعة القراءة ضمن المعيار.')}
+ if(v==='غير سليم')out.push('الدقة دون المعيار. خطة أسبوعين: يقرأ التلميذ كل كلمة متعثرة 3 مرات بصوت عال (يقسمها إلى مقاطع بالتصفيق أولًا ثم يقرؤها كاملة)، ويبحث عنها في جملة. 5 دقائق يوميًا في قسم «أقرأ 📖» للمقاطع الطويلة، وألعاب «كلماتي 💬» لتثبيت المعنى. يُعاد الفحص بعد أسبوعين.');
+ if(v.indexOf('صعوبة')>=0)out.push('النتيجة تدل على صعوبة كبيرة: يُوصى بتدخل فردي. البداية بمراجعة الحروف والحركات في خريطة «حروفي» 5 دقائق يوميًا، ثم مقاطع قصيرة (حرف + حركة) قبل الكلمات، وقراءة كل كلمة متعثرة حرفًا حرفًا ثم كاملة، في جلسات قصيرة (10 دقائق) مرتين يوميًا. يُعاد الفحص بعد شهر، وإن استمرت الصعوبة يُنصح بتحويل التلميذ لفحص مهني.');
+ if(v!=='سليم'&&baseLetters.length)out.push('الحروف التي ظهرت في الكلمات المتعثرة: '+baseLetters.join('، ')+' — يُنصح بمراجعتها في خريطة «حروفي» وفي قسم «أقرأ 📖».');
+ if(v!=='سليم'&&tOk)out.push('الزمن سليم: المشكلة في الدقة فقط، لذلك تُقدَّم المهارة على السرعة في التدريب.');
+ out.push('يُسجِّل المعلم ملاحظات القراءة (تردد، حذف، إبدال حروف) في خانة الملاحظات أدناه.');
+ return out;
+}
+function rtFinish(){
+ if(RT.on)rtTimer();
+ const C=RTCRIT[RT.crit];
+ const correct=Math.max(0,20-RT.err.size);
+ const v=rtVerdict(correct),tOk=RT.secs<=C.time;
+ const errW=rtWords();
+ const plan=rtPlan(correct,RT.secs,errW);
+ const d=new Date();
+ const dstr=d.getDate()+'/'+(d.getMonth()+1)+'/'+d.getFullYear();
+ RT.summary={correct,v,tOk,errW,plan,dstr};
+ rtShow(`<div class="top noprint"><button class="sp" onclick="rtHome()">›</button><h3>تلخيص نتائج المهمة</h3><span></span></div>
+ <div class="card"><p><b>التاريخ:</b> <span dir="ltr">${dstr}</span>${RT.name?` &nbsp; <b>التلميذ:</b> ${rtEsc(RT.name)}`:''}</p>
+ <p><b>المهمة:</b> ${RT.task==='cards'?('بطاقات الكلمات — '+RTSETS[RT.set].n):'نص «الأرنب»'} &nbsp; <b>${C.n}</b></p></div>
+ <div class="card" style="text-align:center">
+  <div class="small">دقة القراءة — عدد الكلمات التي قُرئت بشكل صحيح (من 20 كلمة)</div>
+  <div style="font-size:40px;font-weight:700;margin:6px 0" dir="ltr">${correct}/20</div>
+  <span class="vchip ${rtVClass(v)}">${v}</span>
+  <div class="small" style="margin-top:8px">أخطاء: ${RT.err.size}${errW.length?(' — '+errW.join('، ')):''}</div>
+ </div>
+ <div class="card" style="text-align:center">
+  <div class="small">زمن التنفيذ — من لحظة بدء التنفيذ حتى نهايته</div>
+  <div style="font-size:40px;font-weight:700;margin:6px 0" dir="ltr">${rtTime()}</div>
+  <div class="small">${RT.secs} ثانية</div>
+  <span class="vchip ${tOk?'vok':'vbad'}">${tOk?'سليم':'غير سليم'}</span>
+ </div>
+ <div class="card"><div class="small">${C.n}: دقة — ${C.acc.map(a=>`${a[2]} ${a[0]}-${a[1]}`).join(' ؛ ')}. زمن — ${C.tl}</div></div>
+ <h3>خطة التحسين</h3>
+ <div class="card">${plan.map(p=>`<p style="margin:8px 0">• ${p}</p>`).join('')}</div>
+ <div class="card"><div class="small">ملاحظات</div><textarea id="rtnotes" rows="3" style="width:100%;margin:8px 0" placeholder="تردد، حذف، إبدال حروف..."></textarea></div>
+ <div class="row noprint"><button class="btn" style="margin:0" onclick="rtCopy()">📋 نسخ الملخص</button><button class="btn alt" style="margin:0" onclick="window.print()">🖨 طباعة</button></div>
+ <button class="btn noprint" style="background:linear-gradient(135deg,#16a34a,#15803d);box-shadow:0 5px 0 #166534" onclick="rtHome()">🔄 فحص جديد</button>
+ <p class="small">لا تُحفظ أي بيانات في التطبيق؛ انسخ الملخص أو اطبعه قبل الخروج.</p>`);
+}
+function rtCopy(){
+ const S=RT.summary,C=RTCRIT[RT.crit];
+ const notes=(document.getElementById('rtnotes')||{value:''}).value.trim();
+ const lines=[
+  'فحص القراءة — الصف الثاني (حروفي)',
+  'التاريخ: '+S.dstr+(RT.name?' | التلميذ: '+RT.name:''),
+  'المهمة: '+(RT.task==='cards'?('بطاقات الكلمات — '+RTSETS[RT.set].n):'نص «الأرنب»')+' | '+C.n,
+  'دقة القراءة: '+S.correct+'/20 — '+S.v+' (أخطاء: '+RT.err.size+(S.errW.length?': '+S.errW.join('، '):'')+')',
+  'زمن التنفيذ: '+rtTime()+' ('+RT.secs+' ثانية) — '+(S.tOk?'سليم':'غير سليم'),
+  'خطة التحسين:',
+  ...S.plan.map(p=>'- '+p)];
+ if(notes)lines.push('ملاحظات: '+notes);
+ const txt=lines.join('\n');
+ const done=()=>{const b=document.querySelector('.row.noprint .btn');if(b){b.textContent='✅ نُسخ';setTimeout(()=>{b.textContent='📋 نسخ الملخص'},1500)}};
+ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(done).catch(()=>{rtCopyFb(txt);done()});
+ else{rtCopyFb(txt);done()}
+}
+function rtCopyFb(txt){const t=document.createElement('textarea');t.value=txt;document.body.appendChild(t);t.select();try{document.execCommand('copy')}catch(e){}t.remove()}
+
 </script>
 <script src="2-lab.js"></script><script src="2-hebrew.js"></script><script src="2-nums.js"></script><script src="3-english.js"></script>
 </body>
