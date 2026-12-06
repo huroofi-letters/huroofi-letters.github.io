@@ -383,6 +383,7 @@ function home(){
   <button class="btn" style="background:linear-gradient(135deg,#8b5cf6,#ec4899);box-shadow:0 5px 0 #6d28d9" onclick="lab()">🔍👂🧺 ورشة الأحرف: بصر وسمع وتصنيف</button>
   <button class="btn" style="background:linear-gradient(135deg,#0ea5e9,#2563eb);box-shadow:0 5px 0 #1d4ed8" onclick="he()">עברית 🔊 العبرية للصف الأول</button><button class="btn" style="background:linear-gradient(135deg,#16a34a,#15803d);box-shadow:0 5px 0 #166534" onclick="en()">English 🔊 الإنجليزية للصف الثاني</button>
   <button class="btn alt" onclick="basics()">عالمي الصغير: ألوان وأشكال وأشياء</button>
+  <button class="btn" style="background:linear-gradient(135deg,#f59e0b,#ef4444);box-shadow:0 5px 0 #b91c1c" onclick="readHome()"><span class="e">${k.done.length?'📖':'🔒'}</span>أقرأ: المقاطع الطويلة${k.done.length?'':` <span class="small">(تُفتح بعد أول حرف)</span>`}</button>
   <h3 style="margin-top:22px">خريطة الأحرف (${k.done.length}/28)</h3>
   <div class="map">${L.map(x=>`<span class="${k.done.includes(x.c)?'d':lessons.includes(x.c)?'n':''}" onclick="${k.done.includes(x.c)?`explore('${x.c}')`:''}">${x.c}${k.done.includes(x.c)?`<small>${x.emoji}</small>`:''}</span>`).join('')}</div>
   <h3 style="margin-top:16px">الأرقام (${k.nums.length}/10)</h3>
@@ -451,6 +452,53 @@ function session(review){
   if(wordsAfter>=6)SS.steps.push({t:'word'});
   if(SENTS.some(s=>okSent(doneNow,s.join(''))))SS.steps.push({t:'sent'});
   next();
+}
+// ====== أقرأ: المقاطع الطويلة (المدود) ======
+const MADD=[[FATHA,'ا','الألف'],[DAMMA,'و','الواو'],[KASRA,'ي','الياء']];
+const maddOf=c=>MADD.map(m=>[c+m[0],m[1],m[2],c+m[0]+m[1]]);
+function readHome(){
+  const k=kid();
+  if(!k.done.length){say('تعلّم حرفًا أولًا ثم عد إلى هنا');return}
+  show(`<div class="top"><button class="sp" onclick="home()">›</button><h3>أقرأ 📖</h3><span></span></div>
+  <div class="say">نقرأ المقاطع الطويلة: الحرف مع الألف والواو والياء</div>
+  <div class="card" style="text-align:center"><div class="small">اختر حرفًا تعلّمتَه</div>
+  <div class="map">${k.done.map(c=>`<span class="d" onclick="readLetter('${c}')">${c}</span>`).join('')}</div></div>
+  ${k.done.length>1?`<button class="btn alt" onclick="readMix()">🎲 مراجعة مقاطع كل ما تعلّمتَه</button>`:''}`);
+  setTimeout(()=>say('نقرأ المقاطع الطويلة. اختر حرفًا'),300);
+}
+function readLetter(c){
+  SS={lessons:[],nn:[],steps:[{t:'madd',c,mi:0},{t:'madd',c,mi:1},{t:'madd',c,mi:2},{t:'maddquiz',c}],i:0,stars:0,k:kid(),explore:true};
+  next();
+}
+function readMix(){
+  const k=kid();const cs=pick(k.done,Math.min(5,k.done.length));
+  SS={lessons:[],nn:[],steps:cs.map(c=>({t:'maddquiz',c})),i:0,stars:0,k:kid(),explore:true};
+  next();
+}
+function maddStep(st,prog){
+  const x=byC[st.c];const m=maddOf(st.c)[st.mi];
+  show(topbar(prog)+`<div class="say">${m[0]} مع ${m[2]} <button class="sp" onclick="say(['${m[0]}','مع ${m[2]}','${m[3]}'])">🔊</button></div>
+  <div class="card" style="text-align:center"><div style="font-size:58px;font-weight:800">${m[0]} <span style="color:var(--teal2)">+</span> ${m[1]} <span style="color:var(--teal2)">=</span> <span style="color:var(--orange)">${m[3]}</span></div></div>
+  <p class="sub">نقول «${m[0]}»، ومع ${m[2]} تصبح «${m[3]}». اضغط 🔊 واسمع.</p>
+  <div class="spacer"></div><button class="btn" onclick="next()">متابعة</button>`);
+  setTimeout(()=>say([m[0],'مع '+m[2],m[3]]),300);
+}
+function maddquizStep(st,prog){
+  const k=SS.k;const mine=maddOf(st.c).map(m=>m[3]);
+  const ans=pick(mine,1)[0];
+  let others=mine.filter(x=>x!==ans);
+  if(k.done.length>3)others=others.concat(pick(k.done.filter(c=>c!==st.c),2).map(c=>pick(maddOf(c),1)[0][3]));
+  const opts=sh([ans,...sh(others).slice(0,3)]);
+  show(topbar(prog)+`<div class="say">اسمع المقطع واختره <button class="sp" onclick="say('${ans}')">🔊</button></div>
+  <div style="height:10px"></div>
+  <div class="grid4">${opts.map(o=>`<button class="ch" data-o="${o}" style="font-size:44px;font-weight:800">${o}</button>`).join('')}</div>
+  <p class="sub" id="fb">&nbsp;</p>`);
+  setTimeout(()=>say(ans),400);
+  const lock=()=>document.querySelectorAll('.ch').forEach(x=>x.onclick=null);
+  document.querySelectorAll('.ch').forEach(b=>b.onclick=()=>{
+    if(b.dataset.o===ans){b.classList.add('ok');good();SS.stars++;k.stars++;save();const P=praise();$('#fb').textContent=P;say(P);lock();setTimeout(next,900)}
+    else{b.classList.add('no');bad();$('#fb').textContent='حاول مرة أخرى!';say('حاول مرة أخرى')}
+  });
 }
 function next(){
   const st=SS.steps[SS.i];
