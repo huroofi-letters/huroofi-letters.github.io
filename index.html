@@ -384,6 +384,7 @@ function home(){
   <button class="btn" style="background:linear-gradient(135deg,#0ea5e9,#2563eb);box-shadow:0 5px 0 #1d4ed8" onclick="he()">עברית 🔊 العبرية للصف الأول</button><button class="btn" style="background:linear-gradient(135deg,#16a34a,#15803d);box-shadow:0 5px 0 #166534" onclick="en()">English 🔊 الإنجليزية للصف الثاني</button>
   <button class="btn alt" onclick="basics()">عالمي الصغير: ألوان وأشكال وأشياء</button>
   <button class="btn" style="background:linear-gradient(135deg,#f59e0b,#ef4444);box-shadow:0 5px 0 #b91c1c" onclick="readHome()"><span class="e">${k.done.length?'📖':'🔒'}</span>أقرأ: المقاطع الطويلة${k.done.length?'':` <span class="small">(تُفتح بعد أول حرف)</span>`}</button>
+  <button class="btn" style="background:linear-gradient(135deg,#0ea5e9,#0d9488);box-shadow:0 5px 0 #0f766e" onclick="wgHome()"><span class="e">💬</span>كلماتي: عكسها ومعناها ومذكر ومؤنث</button>
   <h3 style="margin-top:22px">خريطة الأحرف (${k.done.length}/28)</h3>
   <div class="map">${L.map(x=>`<span class="${k.done.includes(x.c)?'d':lessons.includes(x.c)?'n':''}" onclick="${k.done.includes(x.c)?`explore('${x.c}')`:''}">${x.c}${k.done.includes(x.c)?`<small>${x.emoji}</small>`:''}</span>`).join('')}</div>
   <h3 style="margin-top:16px">الأرقام (${k.nums.length}/10)</h3>
@@ -497,6 +498,51 @@ function maddquizStep(st,prog){
   const lock=()=>document.querySelectorAll('.ch').forEach(x=>x.onclick=null);
   document.querySelectorAll('.ch').forEach(b=>b.onclick=()=>{
     if(b.dataset.o===ans){b.classList.add('ok');good();SS.stars++;k.stars++;save();const P=praise();$('#fb').textContent=P;say(P);lock();setTimeout(next,900)}
+    else{b.classList.add('no');bad();$('#fb').textContent='حاول مرة أخرى!';say('حاول مرة أخرى')}
+  });
+}
+// ====== كلماتي: عكسها ومعناها ومذكر ومؤنث ======
+const OPP=[['كبير','صغير','🐘','🐜'],['طويل','قصير','🦒','🐭'],['سريع','بطيء','🐆','🐢'],['حار','بارد','☀️','🥶'],['نهار','ليل','🌞','🌙'],['فرحان','زعلان','😄','😢'],['نظيف','وسخ','🧼','🗑️'],['فوق','تحت','⬆️','⬇️']];
+const SYN=[['سعيد','فرحان','😄'],['حزين','زعلان','😢'],['جميل','حلو','🌸'],['ذكي','شاطر','🧠'],['صديق','رفيق','🧑‍🤝‍🧑'],['بيت','دار','🏠'],['غيمة','سحابة','☁️'],['طائر','عصفور','🐦']];
+const MWF=[['ولد','بنت','👦','👧'],['رجل','امرأة','👨','👩'],['أب','أم','👨','👩'],['أخ','أخت','👦','👧'],['جد','جدة','👴','👵'],['عم','عمة','🧔','🧕'],['معلم','معلمة','👨‍🏫','👩‍🏫'],['طبيب','طبيبة','👨‍⚕️','👩‍⚕️']];
+const WDATA={opp:OPP,syn:SYN,mf:MWF};
+const WQ={opp:w=>`ما عكس «${w[0]}»؟`,syn:w=>`أي كلمة معناها مثل «${w[0]}»؟`,mf:w=>`«${w[0]}» مذكر. ما المؤنث؟`};
+const WT={opp:w=>`${w[0]} عكسها ${w[1]}`,syn:w=>`${w[0]} معناها مثل ${w[1]}`,mf:w=>`${w[0]} مذكر، و${w[1]} مؤنث`};
+const WTIT={opp:'↔️ كلمات وعكسها',syn:'🟰 كلمات ومعناها',mf:'🚻 مذكر ومؤنث'};
+function wgHome(){
+  show(`<div class="top"><button class="sp" onclick="home()">›</button><h3>كلماتي 💬</h3><span></span></div>
+  <div class="say">نتعلّم كلمات جديدة: عكسها، ومعناها، ومذكر ومؤنث</div>
+  ${['opp','syn','mf'].map(g=>`<button class="btn alt" onclick="wStart('${g}')">${WTIT[g]}</button>`).join('')}`);
+  setTimeout(()=>say('نتعلّم كلمات جديدة. اختر لعبة'),300);
+}
+function wStart(g){
+  const D=WDATA[g];
+  const steps=D.slice(0,3).map((w,i)=>({t:'wteach',g,i}));
+  sh(D.map((w,i)=>i)).slice(0,6).forEach((i,q)=>steps.push({t:'wq',g,i,easy:q<2}));
+  SS={lessons:[],nn:[],steps:steps,i:0,stars:0,k:kid(),explore:true};
+  next();
+}
+function wteachStep(st,prog){
+  const w=WDATA[st.g][st.i];const line=WT[st.g](w);
+  show(topbar(prog)+`<div class="say">${line} <button class="sp" onclick="say('${line}')">🔊</button></div>
+  <div class="card" style="text-align:center"><div style="font-size:44px;font-weight:800">${w[2]||''} ${w[0]} &nbsp;${st.g==='mf'?'🚹🚺':st.g==='opp'?'↔️':'🟰'}&nbsp; ${w[3]||w[2]||''} ${w[1]}</div></div>
+  <p class="sub">اضغط 🔊 واسمع، ثم تابع.</p>
+  <div class="spacer"></div><button class="btn" onclick="next()">متابعة</button>`);
+  setTimeout(()=>say(line),300);
+}
+function wqStep(st,prog){
+  const k=SS.k;const D=WDATA[st.g];const w=D[st.i];const q=WQ[st.g](w);
+  const others=sh(D.filter((x,j)=>j!==st.i).map(x=>x[1]));
+  const nOpt=st.easy?3:4;
+  const opts=sh([w[1],...others.slice(0,nOpt-1)]);
+  show(topbar(prog)+`<div class="say">${q} <button class="sp" onclick="say('${q}')">🔊</button></div>
+  <div style="height:10px"></div>
+  <div class="grid4">${opts.map(o=>`<button class="ch" data-o="${o}" style="font-size:34px;font-weight:800">${o}</button>`).join('')}</div>
+  <p class="sub" id="fb">&nbsp;</p>`);
+  setTimeout(()=>say(q),300);
+  const lock=()=>document.querySelectorAll('.ch').forEach(x=>x.onclick=null);
+  document.querySelectorAll('.ch').forEach(b=>b.onclick=()=>{
+    if(b.dataset.o===w[1]){b.classList.add('ok');good();SS.stars++;k.stars++;save();const P=praise();$('#fb').textContent=P;say(P);lock();setTimeout(next,900)}
     else{b.classList.add('no');bad();$('#fb').textContent='حاول مرة أخرى!';say('حاول مرة أخرى')}
   });
 }
