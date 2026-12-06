@@ -1121,7 +1121,7 @@ function rtHome(){
  <button class="btn" onclick="rtStart('cards',1,'a')">🃏 ${RTSETS[1].n}</button>
  <h3>مهمة قراءة النص</h3>
  <button class="btn" style="background:linear-gradient(135deg,#f59e0b,#ef4444);box-shadow:0 5px 0 #b91c1c" onclick="rtStart('pass',0,'b')">📖 نص «الأرنب»</button>
- <p class="small">تعمل كل مهمة بمعيارها (أ/ب) ويمكن تبديله داخل الفحص. لا تُحفظ أي بيانات: الاسم والنتيجة يختفيان عند الخروج.</p>`);
+ <p class="small">بطاقات الكلمات تعمل بالمعيار أ أو ب ويمكن تبديله داخل الفحص. نتائج نص «الأرنب» تُعرض كملاحظات أولية بدون حكم رسمي حتى اعتماد معياره. لا تُحفظ أي بيانات: الاسم والنتيجة يختفيان عند الخروج.</p>`);
 }
 function rtStart(task,set,crit){
  const nm=(document.getElementById('rtname')||{value:''}).value.trim();
@@ -1139,7 +1139,7 @@ function rtRun(){
   </div>
   <div class="small">اضغط ▶ لحظة بدء التلميذ بالقراءة، واضغط على كل كلمة قرأها خطأً</div>
  </div>
- <div class="row" style="margin:6px 0"><div class="small" style="margin:auto 0">المعيار:</div>${['a','b'].map(c=>`<button class="btn ${RT.crit===c?'':'alt'}" style="margin:0;padding:8px 16px;font-size:15px" onclick="rtCrit('${c}')">${RTCRIT[c].n}</button>`).join('')}</div>
+ ${RT.task==='cards'?`<div class="row" style="margin:6px 0"><div class="small" style="margin:auto 0">المعيار:</div>${['a','b'].map(c=>`<button class="btn ${RT.crit===c?'':'alt'}" style="margin:0;padding:8px 16px;font-size:15px" onclick="rtCrit('${c}')">${RTCRIT[c].n}</button>`).join('')}</div>`:''}
  <div id="rtbox"></div>
  <button class="btn noprint" style="background:linear-gradient(135deg,#16a34a,#15803d);box-shadow:0 5px 0 #166534" onclick="rtFinish()">✅ إنهاء الفحص</button>`);
  rtPaint();
@@ -1169,12 +1169,19 @@ function rtVerdict(correct){for(const b of RTCRIT[RT.crit].acc)if(correct>=b[0]&
 const rtVClass=v=>v==='سليم'?'vok':(v.indexOf('صعوبة')>=0?'vbad':'vmid');
 function rtPlan(correct,secs,errW){
  const v=rtVerdict(correct),tOk=secs<=RTCRIT[RT.crit].time,out=[];
- const baseLetters=[...new Set(errW.join(' ').replace(/[ً-ْٰـ]/g,'').replace(/[^ء-ي ]/g,'').replace(/ /g,'').split(''))].slice(0,8);
+ const baseLetters=[...new Set(errW.join(' ').replace(/[ً-ْٰـ]/g,'').replace(/[أإآ]/g,'ا').replace(/[^ء-ي ]/g,'').replace(/ /g,'').split(''))].slice(0,8);
+ if(RT.task==='pass'){
+  out.push('هذه النتائج ملاحظات أولية فقط: معيار نص «الأرنب» لم يُعتمد بعد، لذلك لا يظهر هنا حكم رسمي ولا توصية تلقائية.');
+  out.push('اقتراحات تدريب أولية: قراءة متكررة موقوتة لنص «الأرنب» 3 مرات مع تسجيل الزمن في كل مرة، وتدريب على الكلمات المتعثرة: يقرؤها التلميذ بصوت عال 3 مرات، يقسمها إلى مقاطع ثم يقرؤها كاملة.');
+  if(baseLetters.length)out.push('حروف مرشّحة للمراجعة (ظهرت في الكلمات المتعثرة، وليست تشخيصًا): '+baseLetters.join('، ')+' — يمكن مراجعتها في خريطة «حروفي» وفي قسم «أقرأ 📖».');
+  out.push('يُسجِّل المعلم ملاحظات القراءة (تردد، حذف، إبدال حروف) في خانة الملاحظات أدناه.');
+  return out;
+ }
  if(v==='سليم'&&tOk)out.push('الأداء سليم في الدقة والزمن. للإثراء: قراءة نصوص أطول من مكتبة الصف مع أسئلة فهم بعد كل قراءة.');
  if(v==='سليم'&&!tOk){out.push('الدقة سليمة لكن الزمن أطول من المعيار. الخطة: قراءة متكررة موقوتة لنفس المادة 3 مرات يوميًا مع تسجيل الزمن في كل مرة، تدريب على قراءة الكلمات الشائعة بنظرة واحدة، قراءة مزدوجة مع قارئ متمكن 10 دقائق يوميًا. يُعاد الفحص بعد أسبوعين.');out.push('لا تُدخل كلمات جديدة قبل أن تستقر سرعة القراءة ضمن المعيار.')}
  if(v==='غير سليم')out.push('الدقة دون المعيار. خطة أسبوعين: يقرأ التلميذ كل كلمة متعثرة 3 مرات بصوت عال (يقسمها إلى مقاطع بالتصفيق أولًا ثم يقرؤها كاملة)، ويبحث عنها في جملة. 5 دقائق يوميًا في قسم «أقرأ 📖» للمقاطع الطويلة، وألعاب «كلماتي 💬» لتثبيت المعنى. يُعاد الفحص بعد أسبوعين.');
  if(v.indexOf('صعوبة')>=0)out.push('النتيجة تدل على صعوبة كبيرة: يُوصى بتدخل فردي. البداية بمراجعة الحروف والحركات في خريطة «حروفي» 5 دقائق يوميًا، ثم مقاطع قصيرة (حرف + حركة) قبل الكلمات، وقراءة كل كلمة متعثرة حرفًا حرفًا ثم كاملة، في جلسات قصيرة (10 دقائق) مرتين يوميًا. يُعاد الفحص بعد شهر، وإن استمرت الصعوبة يُنصح بتحويل التلميذ لفحص مهني.');
- if(v!=='سليم'&&baseLetters.length)out.push('الحروف التي ظهرت في الكلمات المتعثرة: '+baseLetters.join('، ')+' — يُنصح بمراجعتها في خريطة «حروفي» وفي قسم «أقرأ 📖».');
+ if(v!=='سليم'&&baseLetters.length)out.push('حروف مرشّحة للمراجعة (ظهرت في الكلمات المتعثرة): '+baseLetters.join('، ')+' — يُنصح بمراجعتها في خريطة «حروفي» وفي قسم «أقرأ 📖».');
  if(v!=='سليم'&&tOk)out.push('الزمن سليم: المشكلة في الدقة فقط، لذلك تُقدَّم المهارة على السرعة في التدريب.');
  out.push('يُسجِّل المعلم ملاحظات القراءة (تردد، حذف، إبدال حروف) في خانة الملاحظات أدناه.');
  return out;
@@ -1188,6 +1195,30 @@ function rtFinish(){
  const plan=rtPlan(correct,RT.secs,errW);
  const d=new Date();
  const dstr=d.getDate()+'/'+(d.getMonth()+1)+'/'+d.getFullYear();
+ if(RT.task==='pass'){
+  RT.summary={raw:true,errW,plan,dstr};
+  rtShow(`<div class="top noprint"><button class="sp" onclick="rtHome()">›</button><h3>تلخيص نتائج المهمة</h3><span></span></div>
+ <div class="card"><p><b>التاريخ:</b> <span dir="ltr">${dstr}</span>${RT.name?` &nbsp; <b>التلميذ:</b> ${rtEsc(RT.name)}`:''}</p>
+ <p><b>المهمة:</b> نص «الأرنب» — قراءة جهرية لنصّ</p></div>
+ <div class="card" style="text-align:center">
+  <div class="small">الكلمات المتعثرة أثناء القراءة</div>
+  <div style="font-size:40px;font-weight:700;margin:6px 0" dir="ltr">${RT.err.size}</div>
+  <div class="small" style="margin-top:8px">${errW.length?errW.join('، '):'لا توجد'}</div>
+ </div>
+ <div class="card" style="text-align:center">
+  <div class="small">زمن التنفيذ — من لحظة بدء التنفيذ حتى نهايته</div>
+  <div style="font-size:40px;font-weight:700;margin:6px 0" dir="ltr">${rtTime()}</div>
+  <div class="small">${RT.secs} ثانية</div>
+ </div>
+ <div class="card"><div class="small">⚠️ ملاحظات أولية فقط: لم يُعتمد معيار رسمي لهذا النص بعد، لذلك لا يظهر حكم (سليم / غير سليم) ولا توصية تلقائية.</div></div>
+ <h3>اقتراحات تدريب أولية</h3>
+ <div class="card">${plan.slice(1).map(p=>`<p style="margin:8px 0">• ${p}</p>`).join('')}</div>
+ <div class="card"><div class="small">ملاحظات</div><textarea id="rtnotes" rows="3" style="width:100%;margin:8px 0" placeholder="تردد، حذف، إبدال حروف..."></textarea></div>
+ <div class="row noprint"><button class="btn" style="margin:0" onclick="rtCopy()">📋 نسخ الملخص</button><button class="btn alt" style="margin:0" onclick="window.print()">🖨 طباعة</button></div>
+ <button class="btn noprint" style="background:linear-gradient(135deg,#16a34a,#15803d);box-shadow:0 5px 0 #166534" onclick="rtHome()">🔄 فحص جديد</button>
+ <p class="small">لا تُحفظ أي بيانات في التطبيق؛ انسخ الملخص أو اطبعه قبل الخروج.</p>`);
+  return;
+ }
  RT.summary={correct,v,tOk,errW,plan,dstr};
  rtShow(`<div class="top noprint"><button class="sp" onclick="rtHome()">›</button><h3>تلخيص نتائج المهمة</h3><span></span></div>
  <div class="card"><p><b>التاريخ:</b> <span dir="ltr">${dstr}</span>${RT.name?` &nbsp; <b>التلميذ:</b> ${rtEsc(RT.name)}`:''}</p>
@@ -1215,7 +1246,15 @@ function rtFinish(){
 function rtCopy(){
  const S=RT.summary,C=RTCRIT[RT.crit];
  const notes=(document.getElementById('rtnotes')||{value:''}).value.trim();
- const lines=[
+ const lines=S.raw?[
+  'فحص القراءة — الصف الثاني (حروفي)',
+  'التاريخ: '+S.dstr+(RT.name?' | التلميذ: '+RT.name:''),
+  'المهمة: نص «الأرنب» — قراءة جهرية لنصّ',
+  'الكلمات المتعثرة: '+RT.err.size+(S.errW.length?': '+S.errW.join('، '):''),
+  'زمن التنفيذ: '+rtTime()+' ('+RT.secs+' ثانية)',
+  'ملاحظات أولية فقط — بدون حكم رسمي (معيار النص لم يُعتمد بعد).',
+  'اقتراحات تدريب أولية:',
+  ...S.plan.slice(1).map(p=>'- '+p)]:[
   'فحص القراءة — الصف الثاني (حروفي)',
   'التاريخ: '+S.dstr+(RT.name?' | التلميذ: '+RT.name:''),
   'المهمة: '+(RT.task==='cards'?('بطاقات الكلمات — '+RTSETS[RT.set].n):'نص «الأرنب»')+' | '+C.n,
