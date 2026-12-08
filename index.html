@@ -577,7 +577,8 @@ function playLetterSong(c){const v=LSONG[c];if(!v)return;say([]);try{speechSynth
  const e=document.getElementById('lsv');e.onplay=()=>duck(.01);e.onpause=e.onended=()=>duck(.07);e.play().catch(()=>{})}
 /* لعبة الحرف الناقص: كلمة ينقصها حرف وخياران، بصوت مُسجّل */
 let ML_AUD=null,mlA=null;
-fetch('1-ml-audio.json').then(r=>r.json()).then(j=>{ML_AUD=j}).catch(()=>{});
+fetch('1-ml-audio.json').then(r=>r.json()).then(j=>{ML_AUD=Object.assign(ML_AUD||{},j)}).catch(()=>{});
+fetch('1-rc-audio.json').then(r=>r.json()).then(j=>{ML_AUD=Object.assign(ML_AUD||{},j)}).catch(()=>{});
 const ML_WORDS=[['بَاب','🚪'],['بَيْت','🏠'],['بَطَّة','🦆'],['وَرَد','🌹'],['دُبّ','🐻'],['نَار','🔥'],['سَمَك','🐟'],['قَمَر','🌙'],['شَمْس','☀️'],['فَيْل','🐘'],['جَمَل','🐪'],['كِتَاب','📖'],['مَوْز','🍌'],['يَد','✋'],['كَلْب','🐶'],['بَحْر','🌊']];
 const ML_CONF={'ب':'ت','ت':'ب','ث':'ن','ن':'ي','ي':'ب','ج':'ح','ح':'خ','خ':'ج','د':'ذ','ذ':'د','ر':'ز','ز':'ر','س':'ش','ش':'س','ص':'ض','ض':'ص','ط':'ظ','ظ':'ط','ع':'غ','غ':'ع','ف':'ق','ق':'ف','ك':'ل','ل':'ك','م':'ن','و':'ر','ا':'ل','ه':'و','ة':'ت'};
 const ML_NOFWD='اأإآدذرزوةء';
@@ -628,6 +629,51 @@ function mlDone(){confetti();fanfare();const st=ML;
  <button class="btn" onclick="missingLetterGame()">العب مرة أخرى</button>
  <button class="btn alt" onclick="games()">رجوع للألعاب</button>`);
  mlSay(['خلصنا! برافو عليكم يا أبطال!'])}
+/* لعبة اقرأ واختر: الصوت يسأل والطفل يلاقط الكلمة المكتوبة */
+const RC_WORDS=[['شَجَرَة','🌳'],['قِطَار','🚂'],['بَقَرَة','🐄'],['خَرُوف','🐑'],['أَسَد','🦁'],['قِرْد','🐒'],['نَجْمَة','⭐'],['قَلَم','✏️'],['بِنْت','👧'],['وَلَد','👦'],['سَيَّارَة','🚗'],['حِصَان','🐴'],['أَرْنَب','🐰'],['كُرْسِيّ','🪑'],['دِيك','🐓'],['عَيْن','👁️']];
+const RC_ALL=ML_WORDS.concat(RC_WORDS);
+let RC=null;
+function readChooseGame(){RC={rounds:sh(RC_ALL.slice()).slice(0,8),i:0,score:0};mlSay(['يلا نلعب لعبة اقرأ واختر!']);setTimeout(rcRound,1600)}
+function rcRound(){const k=kid();const st=RC;const w=st.rounds[st.i];
+ const cards=sh([w].concat(sh(RC_ALL.filter(x=>x[0]!==w[0])).slice(0,2)));
+ show(`<div class="top"><button class="sp" onclick="games()">›</button><h3>اقرأ واختر</h3><div class="stars">⭐ <span>${st.score}</span></div></div>
+ <div class="card" style="text-align:center"><div style="font-size:30px;font-weight:800">🎧 اسمع والتقط الكلمة الصح</div></div>
+ <div style="display:grid;gap:12px">${cards.map(c=>`<button class="ch" data-w="${c[0]}" style="font-size:46px;font-weight:800;line-height:1.6">${c[0]}</button>`).join('')}</div>
+ <p class="sub" id="rcfb">&nbsp;</p>
+ <button class="btn alt" onclick="mlSay(['فين كلمة ${w[0]}؟'])">🔊 اسمع السؤال مرة ثانية</button>`);
+ setTimeout(()=>mlSay(['فين كلمة '+w[0]+'؟']),350);
+ document.querySelectorAll('.ch').forEach(btn=>btn.onclick=()=>{
+  if(btn.dataset.w===w[0]){btn.classList.add('ok');
+   btn.textContent=w[0]+' '+w[1];
+   document.querySelectorAll('.ch').forEach(x=>x.disabled=true);
+   st.score++;k.stars++;save();good();
+   const P=ML_PRAISE[Math.floor(Math.random()*ML_PRAISE.length)];
+   document.getElementById('rcfb').textContent=P;
+   mlSay([P,w[0]]);
+   st.i++;
+   setTimeout(st.i<st.rounds.length?rcRound:rcDone,2100)}
+  else{btn.disabled=true;btn.style.background='#eef2f7';btn.style.color='#94a3b8';
+   document.getElementById('rcfb').textContent='حاول مرة أخرى!';
+   mlSay(['حاول مرة تانية يا بطل!'])}})}
+function rcDone(){confetti();fanfare();const st=RC;
+ show(`<div class="top"><button class="sp" onclick="games()">›</button><h3>اقرأ واختر</h3><span></span></div>
+ <div class="mascot" style="margin-top:6px">🎉</div>
+ <h2 style="text-align:center">برافو!</h2>
+ <p class="sub" style="text-align:center">جمعتَ ⭐ ${st.score} من ${st.rounds.length}</p>
+ <div class="spacer"></div>
+ <button class="btn" onclick="readChooseGame()">العب مرة أخرى</button>
+ <button class="btn alt" onclick="games()">رجوع للألعاب</button>`);
+ mlSay(['خلصنا! برافو عليكم يا أبطال!'])}
+/* فيديوهات حروفي */
+function videos(){
+ show(`<div class="top"><button class="sp" onclick="games()">›</button><h3>فيديوهات حروفي</h3><span></span></div>
+ <div class="mascot" style="margin-top:6px">🎬</div>
+ <div class="card"><div class="small" style="text-align:center;margin-bottom:6px">لعبة الحرف الناقص — باب، قمر، نار</div>
+ <video controls playsinline preload="none" poster="4-poster.jpg" src="2-huroofi-missing-letter.mp4" style="width:100%;border-radius:14px;background:#000"></video></div>
+ <div class="card"><div class="small" style="text-align:center;margin-bottom:6px">اقرأها معنا — سَمَك، فَيْل، دُبّ</div>
+ <video controls playsinline preload="none" poster="5-poster2.jpg" src="3-huroofi-read-along.mp4" style="width:100%;border-radius:14px;background:#000"></video></div>
+ <button class="btn alt" onclick="games()">رجوع للألعاب</button>`);
+ document.querySelectorAll('video').forEach(e=>{e.onplay=()=>duck(.01);e.onpause=e.onended=()=>duck(.07)})}
 function learnStep(st,prog){
   const x=byC[st.c],f=forms(st.c);
   show(topbar(prog)+`<div class="big">${x.c}</div>
@@ -888,6 +934,8 @@ function games(){
   <button class="opt" ${bal?`onclick="balloonGame()"`:''}><span class="e">${bal?'🎈':'🔒'}</span>فرقعة البالونات — أحرف ومقاطع وأرقام${bal?'':` <span class="small">(تُفتح بعد أول حرف)</span>`}</button>
   <button class="opt" onclick="lab()"><span class="e">🔍</span>ورشة الأحرف — تمييز بصري وسمعي وتصنيف</button>
   <button class="opt" onclick="missingLetterGame()"><span class="e">🔤</span>لعبة الحرف الناقص — أي حرف ينقص الكلمة؟</button>
+  <button class="opt" onclick="readChooseGame()"><span class="e">🗣️</span>لعبة اقرأ واختر — اسمع والتقط الكلمة</button>
+  <button class="opt" onclick="videos()"><span class="e">🎬</span>فيديوهات حروفي — شاهد وتعلّم</button>
   <p class="sub">كل لعبة تتدرّب على ما تعلّمه ${k.name}. العبوا كما تشاءون!</p>`);
 }
 function memoryGame(){
