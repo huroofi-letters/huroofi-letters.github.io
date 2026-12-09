@@ -254,8 +254,8 @@ function labFormsStep(){
   show(labHead('أين ترى حرف '+byC[c].name+'؟')+`<div class="card" style="text-align:center"><div style="font-size:44px">${x[1]}</div><div style="font-size:54px;font-weight:800">${dispW}</div></div><div class="lt-grid" style="grid-template-columns:1fr">${opts.map(p=>`<button class="lt c${p}" data-p="${p}">${LBL[p][0]}</button>`).join('')}</div><div class="small" id="fb" style="text-align:center"></div>`);
   let mist=false;
   document.querySelectorAll('.lt').forEach(b=>b.onclick=()=>{const p=+b.dataset.p;
-    if(p===ri){b.classList.add('ok');labCheer();labOK(!mist);if(!mist&&LABS.miss[c])LABS.miss[c]--;labSave();$('#fb').textContent='أحسنت!';say([LBL[p][1],'أحسنت!']);setTimeout(labNext,1500)}
-    else{b.classList.add('no');mist=true;RS.mistake=true;LABS.miss[c]=(LABS.miss[c]||0)+1;labSave();bad();say('حاول مرة أخرى')}});
+    if(p===ri){b.classList.add('ok');labCheer();labOK(!mist);if(!mist&&LABS.miss[c])LABS.miss[c]--;if(window.SK_REC)SK_REC(c+':pos:'+['first','mid','end'][ri],x[0],true,!mist,false);labSave();$('#fb').textContent='أحسنت!';say([LBL[p][1],'أحسنت!']);setTimeout(labNext,1500)}
+    else{b.classList.add('no');if(!mist&&window.SK_REC)SK_REC(c+':pos:'+['first','mid','end'][ri],x[0],false,false,false);mist=true;RS.mistake=true;LABS.miss[c]=(LABS.miss[c]||0)+1;labSave();bad();say('حاول مرة أخرى')}});
   setTimeout(()=>say('أَيْنَ تَرَى الْحَرْفَ فِي الْكَلِمَةِ؟'),300);
 }
 
