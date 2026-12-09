@@ -862,7 +862,7 @@ function agRound(){const k=kid();const st=AG;const w=st.rounds[st.i];const units
  window.__ag={u:units,w:w};
  show(`<div class="top"><button class="sp" onclick="games()">›</button><h3>ركّب واقرأ</h3><div class="stars">⭐ <span>${st.score}</span></div></div>
  <div class="card" style="text-align:center">
-  <div style="display:flex;justify-content:center;align-items:center;gap:6px;flex-wrap:wrap">${units.map((u,i)=>`${i?'<span style="font-size:32px;font-weight:800;color:var(--teal2)">+</span>':''}<button class="sylc" style="border-width:3px;border-color:${WCOL[i%WCOL.length]};font-size:36px" onclick="say(window.__ag.u[${i}])">${u}</button>`).join('')}</div>
+  <div style="display:flex;justify-content:center;align-items:center;gap:6px;flex-wrap:wrap">${units.map((u,i)=>`${i?'<span style="font-size:32px;font-weight:800;color:var(--teal2)">+</span>':''}<button class="sylc" style="border-width:3px;border-color:${WCOL[i%WCOL.length]};font-size:48px;padding:10px 18px" onclick="say(window.__ag.u[${i}])">${u}</button>`).join('')}</div>
   <div id="agbox" style="margin-top:14px;min-height:104px;background:#e0f2fe;border:3px solid #7dd3fc;border-radius:16px;display:flex;align-items:center;justify-content:center;gap:12px;font-size:50px;font-weight:800"><span class="small" style="font-size:17px">اضغط ▶ وركّب الكلمة</span></div>
  </div>
  <button class="btn alt" onclick="agPlay()">▶ اسمع وركّب</button>
