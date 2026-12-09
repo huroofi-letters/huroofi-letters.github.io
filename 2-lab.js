@@ -78,7 +78,7 @@ let LABS=(()=>{try{return JSON.parse(localStorage.getItem(LABK))||{}}catch(e){re
 LABS.lv=LABS.lv||{};LABS.st=LABS.st||[];LABS.miss=LABS.miss||{};
 const labSave=()=>{try{localStorage.setItem(LABK,JSON.stringify(LABS))}catch(e){}};
 const labLv=id=>Math.min(3,Math.max(1,LABS.lv[id]||1));
-(function(){const m=()=>{if(typeof AUD!=='undefined'&&Object.keys(AUD).length>300){fetch('1-lab-audio.json').then(r=>r.json()).then(j=>Object.assign(AUD,j)).catch(()=>{})}else setTimeout(m,500)};m()})();
+(function(){const m=()=>{if(typeof AUD!=='undefined'&&Object.keys(AUD).length>300){fetch('1-lab-audio.json').then(r=>r.json()).then(j=>Object.assign(AUD,j)).catch(()=>{}).then(()=>fetch('3-forms-audio.json')).then(r=>r.json()).then(j=>Object.assign(AUD,j)).catch(()=>{})}else setTimeout(m,500)};m()})();
 
 function labPool(){const k=kid();return(k&&k.done&&k.done.length>=4)?k.done.slice():['ا','ب','ت','ث','ن','م','و','ل']}
 function labLetter(pool){const mi=pool.filter(c=>(LABS.miss[c]||0)>0);return(mi.length&&Math.random()<.4)?pick(mi,1)[0]:pick(pool,1)[0]}
