@@ -89,6 +89,9 @@ canvas{width:100%;max-width:340px;aspect-ratio:1;background:#fff;border:3px dash
 .wfull.hl{color:#f59e0b !important;transform:scale(1.08)}
 .wl{display:inline-block;transition:transform .15s}
 .wl.hl{transform:scale(1.3);filter:drop-shadow(0 0 6px #f59e0b)}
+.smc{cursor:pointer;transition:transform .15s}
+.smc.on,.smw.on{outline:3px solid var(--orange);transform:scale(1.12);background:#fff3e0}
+.smw{background:#fff;border:2px solid var(--line);border-radius:14px;padding:8px 16px;cursor:pointer;transition:transform .15s}
 .btn.ok{background:#19b36b !important}
 .btn.no{opacity:.45}
 .crow{display:flex;align-items:center;justify-content:center;gap:14px;font-size:40px;font-weight:800;padding:10px 6px;border-radius:16px;border:2px solid transparent;transition:background .15s,transform .15s}
@@ -518,6 +521,48 @@ const BH4=[FATHA,DAMMA,SUKUN,TANWIN];
 const BPAL=['#ffe3ec','#e3f0ff','#e8fae3','#fff3d1','#f3e8ff','#e0f7f4','#ffe8d9'];
 function mapSay(i){const x=L[i];say(x.c+BH4[i%4])}
 const maddOf=c=>MADD.map(m=>[c+m[0],m[1],m[2],c+m[0]+m[1]]);
+function smRed(w,c){let out='',i=0;const t=w[2];while(i<t.length){const ch=t[i];if(isD(ch)){out+=ch;i++;continue}
+ if(ch===c){out+='<span style="color:#e02424">'+ch;i++;while(i<t.length&&isD(t[i])){out+=t[i];i++}out+='</span>'}
+ else{out+=ch;i++}}return out}
+function smSay(t){if(AUD[t]){try{const tok=++sayTok;try{curA&&curA.pause()}catch(e){}
+ if('speechSynthesis' in window)speechSynthesis.cancel();duck(.03);
+ const a=new Audio(AUD[t]);curA=a;
+ a.onended=()=>{if(tok!==sayTok)return;duck(.07)};
+ a.onerror=()=>{if(tok!==sayTok)return;curA=null;say(t)};
+ const pr=a.play();if(pr&&pr.catch)pr.catch(()=>{});}catch(e){say(t)}return}
+ say(t)}
+function smPlay(i,el){try{document.querySelectorAll('.smc.on').forEach(e=>e.classList.remove('on'))}catch(e){}
+ document.getElementById('smBig').style.color='';
+ if(el)el.classList.add('on');smSay(window.__sm[i])}
+function smPlayW(i){try{document.querySelectorAll('.smw.on').forEach(e=>e.classList.remove('on'))}catch(e){}
+ document.getElementById('smBig').style.color='';
+ const el=document.getElementById('smw'+i);if(el)el.classList.add('on');say(window.__smw[i][0])}
+function smTour(c){const x=byC[c];const seq=[{id:'smBig',f:()=>say(x.name)}];
+ window.__sm.forEach((t,i)=>seq.push({id:'smc'+i,f:()=>smPlay(i,document.getElementById('smc'+i))}));
+ (window.__smw||[]).forEach((w,i)=>seq.push({id:'smw'+i,f:()=>smPlayW(i)}));
+ let idx=0;
+ const run=()=>{try{document.querySelectorAll('.smc.on,.smw.on').forEach(e=>e.classList.remove('on'))}catch(e){}
+  const big=document.getElementById('smBig');if(big)big.style.color='';
+  if(idx>=seq.length)return;
+  const s=seq[idx++];const el=document.getElementById(s.id);
+  if(s.id==='smBig'){if(el)el.style.color='var(--orange)'}else if(el)el.classList.add('on');
+  s.f();setTimeout(run,1600)};
+ run()}
+function soundMap(c){const x=byC[c];
+ const H=[c+FATHA,c+DAMMA,c+KASRA];const M=maddOf(c).map(m=>m[3]);
+ window.__sm=H.concat(M);
+ window.__smw=WORDS.filter(w=>w[0].includes(c)).slice(0,3);
+ show(`<div class="top"><button class="sp" onclick="readHome()">›</button><h3>${x.name} وأصواته</h3><span></span></div>
+ <div class="card" style="text-align:center"><div id="smBig" style="font-size:88px;font-weight:800;line-height:1.25;transition:color .2s">${c}</div>
+ <div class="small">${x.name} — ${x.word} ${x.emoji}</div></div>
+ <div class="card" style="text-align:center"><div class="small">مع الحركات</div>
+ <div class="map">${H.map((t,i)=>`<span class="d smc" id="smc${i}" onclick="smPlay(${i},this)">${t}</span>`).join('')}</div></div>
+ <div class="card" style="text-align:center"><div class="small">مع المدود</div>
+ <div class="map">${M.map((t,i)=>`<span class="d smc" id="smc${i+3}" onclick="smPlay(${i+3},this)">${t}</span>`).join('')}</div></div>
+ ${window.__smw.length?`<div class="card" style="text-align:center"><div class="small">كلمات فيها حرف ${x.name}</div>
+ <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">${window.__smw.map((w,i)=>`<div class="smw" id="smw${i}" onclick="smPlayW(${i})"><div style="font-size:34px">${w[1]}</div><div style="font-size:28px;font-weight:800">${smRed(w,c)}</div></div>`).join('')}</div></div>`:''}
+ <button class="btn" onclick="smTour('${c}')">▶ شاهد واسمع</button>`);
+ setTimeout(()=>say([x.name,c+FATHA,c+DAMMA,c+KASRA]),300)}
 function readHome(){
   const k=kid();
   if(!k.done.length){say('تعلّم حرفًا أولًا ثم عد إلى هنا');return}
@@ -526,6 +571,8 @@ function readHome(){
   <div class="map">${k.done.map(c=>`<span class="d" onclick="harLetter('${c}')">${c}</span>`).join('')}</div></div>
   <div class="card" style="text-align:center"><div class="small">المقاطع الطويلة: الحرف مع الألف والواو والياء</div>
   <div class="map">${k.done.map(c=>`<span class="d" onclick="readLetter('${c}')">${c}</span>`).join('')}</div></div>
+  <div class="card" style="text-align:center"><div class="small">🎬 الحرف وأصواته: شاهد واسمع كل أصوات الحرف</div>
+  <div class="map">${k.done.map(c=>`<span class="d" onclick="soundMap('${c}')">${c}</span>`).join('')}</div></div>
   ${k.done.length>1?`<button class="btn alt" onclick="harMix()">🎲 مراجعة حركات كل ما تعلّمتَه</button> <button class="btn alt" onclick="readMix()">🎲 مراجعة مدود كل ما تعلّمتَه</button>`:''}`);
   setTimeout(()=>say('نقرأ المقاطع القصيرة والطويلة. اختر حرفًا'),300);
 }
