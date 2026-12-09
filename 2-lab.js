@@ -127,7 +127,7 @@ function labMake(id,lv,pool){
     opts=opts.slice(0,Math.max(2,m));if(!opts.includes(c))opts[0]=c;
     return{text:'اسمع جيدًا ثم اختر الحرف',say:['اسمع جيدًا ثم اختر الحرف',byC[c].name],spk:true,opts:sh(opts).map(x=>({k:x,h:x})),ans:c,after:[],key:c,fs:56}}
   if(id==='a3'){const c=labLetter(pool);const H=[FATHA,KASRA,DAMMA,SUKUN].slice(0,Math.min(4,lv+1));const h=pick(H,1)[0];return{text:'اسمع الحركة ثم اختر',say:['اسمع الحركة ثم اختر',c+h],spk:true,opts:sh(H).map(x=>({k:x,h:c+x})),ans:h,after:[],key:c,fs:54}}
-  if(id==='a4'){const c=labLetter(pool);const oth=pick(pool.filter(x=>x!==c),m-1);const ds=oth.length<m-1?[...oth,...pick(L.map(x=>x.c).filter(x=>x!==c&&!oth.includes(x)),m-1-oth.length)]:oth;return{text:'اسمع ثم اختر الصورة',say:['أي صورة تبدأ بحرف '+byC[c].name+'؟'],spk:true,opts:sh([c,...ds]).map(x=>({k:x,h:byC[x].emoji})),ans:c,after:[byC[c].word],key:c,fs:64}}
+  if(id==='a4'){const c=labLetter(pool);const oth=pick(pool.filter(x=>x!==c),m-1);const ds=oth.length<m-1?[...oth,...pick(L.map(x=>x.c).filter(x=>x!==c&&!oth.includes(x)),m-1-oth.length)]:oth;return{text:'اسمع ثم اختر الصورة',say:['أي صورة تبدأ بحرف',byC[c].name],spk:true,opts:sh([c,...ds]).map(x=>({k:x,h:byC[x].emoji})),ans:c,after:[byC[c].word],key:c,fs:64}}
 }
 function labChoice(){
   const q=RS.tasks[RS.i];RS.cur=q.say;RS.mistake=false;let tries=0;
