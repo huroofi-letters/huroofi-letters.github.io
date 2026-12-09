@@ -87,6 +87,9 @@ canvas{width:100%;max-width:340px;aspect-ratio:1;background:#fff;border:3px dash
 .sylc.hl{background:var(--yellow);border-color:#f59e0b;transform:scale(1.14)}
 .wfull{transition:transform .2s,color .2s}
 .wfull.hl{color:#f59e0b !important;transform:scale(1.08)}
+.crow{display:flex;align-items:center;justify-content:center;gap:14px;font-size:40px;font-weight:800;padding:10px 6px;border-radius:16px;border:2px solid transparent;transition:background .15s,transform .15s}
+.crow .csyl{color:var(--orange);min-width:88px;display:inline-block}
+.crow.hl{background:var(--yellow);border-color:#f59e0b;transform:scale(1.06)}
 .sylw{display:inline-block;background:#fff;border:2px solid var(--line);border-radius:16px;padding:10px 16px;font-size:34px;font-weight:800;margin:4px;cursor:pointer;box-shadow:0 4px 10px rgba(43,58,85,.06);font-family:'Baloo Bhaijaan 2',sans-serif;color:var(--ink)}
 .sylw.ok{background:#e3f8ec;border-color:#19b36b}
 .alb{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
@@ -484,7 +487,7 @@ function readHome(){
   setTimeout(()=>say('نقرأ المقاطع الطويلة. اختر حرفًا'),300);
 }
 function readLetter(c){
-  SS={lessons:[],nn:[],steps:[{t:'madd',c,mi:0},{t:'madd',c,mi:1},{t:'madd',c,mi:2},{t:'maddquiz',c}],i:0,stars:0,k:kid(),explore:true};
+  SS={lessons:[],nn:[],steps:[{t:'madd',c,mi:0},{t:'madd',c,mi:1},{t:'madd',c,mi:2},{t:'maddchant',c},{t:'maddquiz',c}],i:0,stars:0,k:kid(),explore:true};
   next();
 }
 function readMix(){
@@ -516,6 +519,31 @@ function maddquizStep(st,prog){
     if(b.dataset.o===ans){b.classList.add('ok');good();SS.stars++;k.stars++;save();const P=praise();$('#fb').textContent=P;say(P);lock();setTimeout(next,900)}
     else{b.classList.add('no');bad();$('#fb').textContent='حاول مرة أخرى!';say('حاول مرة أخرى')}
   });
+}
+/* أنشودة المد: مقطع + كلمة، تكرار مع تظليل متزامن (بأسلوب فيديوهات المرجع) */
+const CHANT_W={'ب':[['بَاب','🚪'],['بُومَة','🦉'],['حَبِيبِي','❤️']],'ت':[['كِتَاب','📖'],['تُوت','🍓'],['تِين','']],'ث':[['أَثَاث','🪑'],['ثُوم','🧄'],['ثِيرَان','🐂']],'ج':[['جَار','🏠'],null,['جِيب','👖']],'ح':[['حَافِلَة','🚌'],['حُوت','🐋'],null],'خ':[['خَاتَم','💍'],['خُوخ','🍑'],['خِيَار','🥒']],'د':[['دَار','🏡'],['دُود','🐛'],['دِيك','🐓']],'ر':[['رَادْيُو','📻'],null,['رِيشَة','🪶']],'س':[['سَاعَة','⌚'],['سُوق','🛒'],['سِينِمَا','🎬']],'ش':[['شَارِع','🛣'],['شُورْبَة','🍲'],null],'ع':[['عَالَم','🌍'],null,['عِيد','🎉']],'غ':[['غَابَة','🌲'],['غُورِيلَّا','🦍'],['رَغِيف','🍞']],'ف':[['فَانُوس','🏮'],['فُول','🫘'],['فِيل','🐘']],'ن':[['نَار','🔥'],['نُور','💡'],['نِيل','🌊']],'م':[['مَاء','💧'],['مُوز','🍌'],null]};
+const CHANT_ALIAS={'فِيل':'فَيْل'};
+let chantTok=0;
+function chantPlay(items){const tok=++chantTok;sayTok++;try{curA&&curA.pause()}catch(e){}if('speechSynthesis' in window)speechSynthesis.cancel();
+ const rows=[...document.querySelectorAll('.crow')];const rate=RATE();
+ const hl=r=>rows.forEach((x,j)=>x.classList.toggle('hl',j===r));
+ const gap=i=>setTimeout(()=>run(i+1),380);
+ const dev=(x,i)=>{if(!('speechSynthesis' in window))return gap(i);const u=new SpeechSynthesisUtterance(x);u.lang='ar-SA';if(voice)u.voice=voice;u.rate=rate;u.pitch=1.05;u.onend=()=>gap(i);u.onerror=()=>gap(i);speechSynthesis.speak(u)};
+ const run=i=>{if(tok!==chantTok)return;if(i>=items.length){hl(-1);duck(.07);return}duck(.03);hl(items[i].r);const x=items[i].s;
+  if(AUD[x]){const a=new Audio(AUD[x]);curA=a;a.playbackRate=rate<.6?.75:1;a.onended=()=>gap(i);a.onerror=()=>dev(x,i);const pr=a.play();if(pr&&pr.catch)pr.catch(()=>dev(x,i))}
+  else dev(x,i)};
+ run(0)}
+function maddchantStep(st,prog){
+ const x=byC[st.c];const wmap=CHANT_W[st.c]||[null,null,null];
+ const rows=maddOf(st.c).map((m,mi)=>{const w=wmap[mi];return {syl:m[3],word:w?w[0]:null,emoji:w?w[1]:''}});
+ const items=[];rows.forEach((r,ri)=>{items.push({s:r.syl,r:ri});if(r.word)items.push({s:(CHANT_ALIAS[r.word]||r.word),r:ri});items.push({s:r.syl,r:ri})});
+ window.__chant=items;
+ show(topbar(prog)+`<div class="say">أنشودة المد مع حرف ${x.name} <button class="sp" onclick="chantPlay(window.__chant)">🔊</button></div>
+ <div class="card">${rows.map(r=>`<div class="crow"><span class="csyl">${r.syl}</span>${r.word?`<span style="font-size:34px">${r.emoji}</span><b style="font-size:34px">${r.word}</b>`:`<span class="small">ردّد المقطع</span>`}</div>`).join('')}</div>
+ <p class="sub">اسمع وردّد: كل مقطع يقوله مرتين!</p>
+ <button class="btn alt" onclick="chantPlay(window.__chant)">▶ اسمع الأنشودة</button>
+ <button class="btn" onclick="next()">متابعة</button>`);
+ setTimeout(()=>chantPlay(window.__chant),400);
 }
 // ====== كلماتي: عكسها ومعناها ومذكر ومؤنث ======
 const OPP=[['كبير','صغير','🐘','🐜'],['طويل','قصير','🦒','🐭'],['سريع','بطيء','🐆','🐢'],['حار','بارد','☀️','🥶'],['نهار','ليل','🌞','🌙'],['فرحان','زعلان','😄','😢'],['نظيف','وسخ','🧼','🗑️'],['فوق','تحت','⬆️','⬇️']];
