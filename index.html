@@ -208,7 +208,7 @@ function say(t,o){try{sayTok++;const tok=sayTok;try{curA&&curA.pause()}catch(e){
  const next=i=>setTimeout(()=>run(i+1),380);
  const dev=(x,i)=>{if(!('speechSynthesis' in window))return next(i);const u=new SpeechSynthesisUtterance(x);u.lang='ar-SA';if(voice)u.voice=voice;u.rate=rate;u.pitch=1.05;u.onend=()=>next(i);u.onerror=()=>next(i);speechSynthesis.speak(u)};
  const run=i=>{if(tok!==sayTok)return;if(i>=items.length){duck(.07);return}duck(.03);const x=items[i];
-  if(typeof RMAP!=='undefined'&&RMAP[x]&&AUD[x]!==AUD[RMAP[x]]){loadSec(Math.min(6,Math.ceil(parseInt(RMAP[x].slice(1),10)/110)))}if(AUD[x]){const a=new Audio(AUD[x]);curA=a;a.playbackRate=rate<.6?.75:1;a.onended=()=>next(i);a.onerror=()=>dev(x,i);const pr=a.play();if(pr&&pr.catch)pr.catch(()=>dev(x,i))}
+  if(typeof RMAP!=='undefined'&&RMAP[x]&&!AUD[RMAP[x]]){loadSec(Math.min(6,Math.ceil(parseInt(RMAP[x].slice(1),10)/110)))}if(AUD[x]){const a=new Audio(AUD[x]);curA=a;a.playbackRate=rate<.6?.75:1;a.onended=()=>next(i);a.onerror=()=>dev(x,i);const pr=a.play();if(pr&&pr.catch)pr.catch(()=>dev(x,i))}
   else dev(x,i)};
  run(0)}catch(e){}}
 let blendTok=0;
