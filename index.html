@@ -421,12 +421,25 @@ function parent_(){
   show(`<div class="top"><button class="sp" onclick="home()">›</button><h3>تقرير ${k.name}</h3><span></span></div>
   <div class="card"><p>الأحرف المتعلَّمة: <b>${k.done.length}</b> من 28</p><p>الأرقام: <b>${k.nums.length}</b> من 10</p><p>كلمات يستطيع قراءتها الآن: <b>${readable(k.done).length}</b></p><p>عدد الجلسات: <b>${k.sessions}</b></p><p>النجوم: <b>${k.stars}</b></p></div>
   <div class="card"><div class="small">أكثر الأحرف تحتاج مراجعة</div><p>${miss.length?miss.map(m=>`<span class="pill w">${m[0]} (${m[1]})</span>`).join(''):'لا يوجد حتى الآن'}</p></div>
+  <div class="card"><div class="small">خطة التعلّم: المدود وأماكن الحروف</div>${skGrid(k)}<p class="small" style="margin-top:8px">⚪ لم يُجرَّب بعد · 🟠 يحتاج تدريبًا · 🟢 تدرّب جيدًا · 🔵 ثابت بعد مراجعة لاحقة. إشارة تدريب فقط، وليست حكمًا رسميًا. الكتابة تُتابَع من نشاط التتبّع منفصلًا.</p></div>
   <div class="card"><div class="small">سرعة الصوت</div><div class="row" style="margin-top:8px">${[[.5,'بطيء جدًا'],[.65,'بطيء'],[.85,'عادي']].map(r=>`<button class="btn ${RATE()===r[0]?'':'alt'}" style="margin:0;font-size:15px;padding:12px" onclick="S.rate=${r[0]};save();say('هذا حرف باء');parent_()">${r[1]}</button>`).join('')}</div></div>
   <div class="card"><div class="small">نطق الاسم</div><input type="text" id="sn" value="${k.say||k.name}" style="margin:8px 0"><div class="row"><button class="btn alt" style="margin:0" onclick="say($('#sn').value)">🔊 سماع</button><button class="btn" style="margin:0" onclick="kid().say=$('#sn').value.trim()===kid().name?'':$('#sn').value.trim();save();good()">حفظ</button></div></div>
   <div class="card"><div class="small">خطته</div>${planText(k).map(x=>`<p style="margin:6px 0">• ${x}</p>`).join('')}</div>
   <p class="small">أسماء الأطفال وتقدمهم محفوظة على هذا الجهاز فقط. عدّاد الزيارات يرسل أعدادًا مجمعة بلا أسماء ولا معرّفات أطفال ولا ملفات ارتباط.</p>
   <button class="btn alt" onclick="if(confirm('حذف ${k.name} وكل تقدمه؟')){S.kids=S.kids.filter(x=>x.id!=='${k.id}');S.cur=null;save();start()}">حذف هذا الطفل</button>`);
 }
+
+// ====== خطة التعلّم: إشارات تدريب لكل طفل (على الجهاز فقط) ======
+const SK_MADD=['alif','waw','ya'];
+function skDay(){return Math.floor(Date.now()/864e5)}
+function skRec(id,ex,ok,firstTry,cued){const k=kid();if(!k||!id)return;k.skill=k.skill||{};const u=k.skill[id]=k.skill[id]||{evts:[]};u.evts.push({ex,ok,firstTry,cued,day:skDay()});if(u.evts.length>40)u.evts=u.evts.slice(-40);save()}
+function skState(evts){if(!evts||!evts.length)return'untried';let lw=-1;evts.forEach((e,i)=>{if(!e.ok)lw=i});const seg=evts.slice(lw+1);const q=seg.filter(e=>e.ok&&e.firstTry&&!e.cued);const clean=new Set(q.map(e=>e.ex));if(clean.size>=2){const d2=q[1]&&q[1].day;return q.slice(2).some(e=>e.day!==d2)?'solid':'ok'}return'needs'}
+function skDue(k,limit){const needs=[],rech=[];const sk=k.skill||{};for(const id in sk){const st=skState(sk[id].evts);if(st==='needs')needs.push(id);else if(st==='ok'){const days=sk[id].evts.map(e=>e.day);if(Math.max(...days)<skDay())rech.push(id)}}return needs.concat(rech).slice(0,limit||3)}
+function skGrid(k){const sk=k.skill||{};const st=id=>sk[id]?skState(sk[id].evts):'untried';
+ const I={untried:'⚪',needs:'🟠',ok:'🟢',solid:'🔵'};
+ if(!k.done.length)return'<p class="small">تظهر بعد تعلّم أوّل حرف.</p>';
+ return k.done.map(c=>`<div style="display:flex;align-items:center;gap:6px;margin:4px 0;font-size:14px"><b style="min-width:20px">${c}</b><span title="المد بالألف">${I[st(c+':madd:alif')]}</span><span title="المد بالواو">${I[st(c+':madd:waw')]}</span><span title="المد بالياء">${I[st(c+':madd:ya')]}</span><span class="small">|</span><span title="أول الكلمة">${I[st(c+':pos:first')]}</span><span title="وسط الكلمة">${I[st(c+':pos:mid')]}</span><span title="آخر الكلمة">${I[st(c+':pos:end')]}</span></div>`).join('')+'<p class="small">المد: ألف · واو · ياء &nbsp;|&nbsp; المكان: أوّل · وسط · آخر</p>'}
+window.SK_REC=skRec;
 
 // ====== الجلسة ======
 let SS=null;
@@ -449,6 +462,7 @@ function session(review){
   const rev=dueList(k,lessons).slice(0,review||bigReview?5:Math.max(k.plan.review,2));
   if(bigReview)setTimeout(()=>say('اليوم جلسة مراجعة! نتذكر الأحرف والمقاطع والكلمات'),800);
   SS={lessons,nn,steps:[],i:0,stars:0,k};
+  skDue(k,3).forEach(id=>{const p=id.split(':');if(p[1]==='madd'&&byC[p[0]])SS.steps.push({t:'maddquiz',c:p[0]})});
   if(!k.seen)k.seen=[];
   say('مرحبًا '+(k.say||k.name));
   if(isAr(k.name)&&nameLetters(k.name).length){
@@ -505,19 +519,20 @@ function maddStep(st,prog){
 }
 function maddquizStep(st,prog){
   const k=SS.k;const mine=maddOf(st.c).map(m=>m[3]);
-  const ans=pick(mine,1)[0];
+  const ans=pick(mine,1)[0];const mi=mine.indexOf(ans);const skid=st.c+':madd:'+SK_MADD[mi];
+  let wrong=0;window.__mqc=0;
   let others=mine.filter(x=>x!==ans);
   if(k.done.length>3)others=others.concat(pick(k.done.filter(c=>c!==st.c),2).map(c=>pick(maddOf(c),1)[0][3]));
   const opts=sh([ans,...sh(others).slice(0,3)]);
-  show(topbar(prog)+`<div class="say">اسمع المقطع واختره <button class="sp" onclick="say('${ans}')">🔊</button></div>
+  show(topbar(prog)+`<div class="say">اسمع المقطع واختره <button class="sp" onclick="window.__mqc=1;say('${ans}')">🔊</button></div>
   <div style="height:10px"></div>
   <div class="grid4">${opts.map(o=>`<button class="ch" data-o="${o}" style="font-size:44px;font-weight:800">${o}</button>`).join('')}</div>
   <p class="sub" id="fb">&nbsp;</p>`);
   setTimeout(()=>say(ans),400);
   const lock=()=>document.querySelectorAll('.ch').forEach(x=>x.onclick=null);
   document.querySelectorAll('.ch').forEach(b=>b.onclick=()=>{
-    if(b.dataset.o===ans){b.classList.add('ok');good();SS.stars++;k.stars++;save();const P=praise();$('#fb').textContent=P;say(P);lock();setTimeout(next,900)}
-    else{b.classList.add('no');bad();$('#fb').textContent='حاول مرة أخرى!';say('حاول مرة أخرى')}
+    if(b.dataset.o===ans){b.classList.add('ok');good();SS.stars++;k.stars++;skRec(skid,ans,true,wrong===0,!!window.__mqc);const P=praise();$('#fb').textContent=P;say(P);lock();setTimeout(next,900)}
+    else{b.classList.add('no');bad();wrong++;if(wrong===1)skRec(skid,ans,false,false,!!window.__mqc);$('#fb').textContent='حاول مرة أخرى!';say('حاول مرة أخرى')}
   });
 }
 /* أنشودة المد: مقطع + كلمة، تكرار مع تظليل متزامن (بأسلوب فيديوهات المرجع) */
