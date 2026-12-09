@@ -83,6 +83,10 @@ canvas{width:100%;max-width:340px;aspect-ratio:1;background:#fff;border:3px dash
 .dots span{cursor:pointer;transition:transform .15s}.dots span.t{transform:scale(1.3)}
 .sylc{display:inline-block;background:#fff;border:2px solid var(--line);border-radius:16px;padding:8px 16px;font-size:46px;font-weight:800;margin:4px;cursor:pointer;font-family:'Baloo Bhaijaan 2',sans-serif;color:var(--ink)}
 .sylc:nth-child(odd){background:#f6f4ff}
+.sylc{transition:transform .15s,background .15s}
+.sylc.hl{background:var(--yellow);border-color:#f59e0b;transform:scale(1.14)}
+.wfull{transition:transform .2s,color .2s}
+.wfull.hl{color:#f59e0b !important;transform:scale(1.08)}
 .sylw{display:inline-block;background:#fff;border:2px solid var(--line);border-radius:16px;padding:10px 16px;font-size:34px;font-weight:800;margin:4px;cursor:pointer;box-shadow:0 4px 10px rgba(43,58,85,.06);font-family:'Baloo Bhaijaan 2',sans-serif;color:var(--ink)}
 .sylw.ok{background:#e3f8ec;border-color:#19b36b}
 .alb{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
@@ -195,6 +199,17 @@ function say(t,o){try{sayTok++;const tok=sayTok;try{curA&&curA.pause()}catch(e){
   if(AUD[x]){const a=new Audio(AUD[x]);curA=a;a.playbackRate=rate<.6?.75:1;a.onended=()=>next(i);a.onerror=()=>dev(x,i);const pr=a.play();if(pr&&pr.catch)pr.catch(()=>dev(x,i))}
   else dev(x,i)};
  run(0)}catch(e){}}
+let blendTok=0;
+function blend(w){const tok=++blendTok;sayTok++;try{curA&&curA.pause()}catch(e){}if('speechSynthesis' in window)speechSynthesis.cancel();
+ const chips=[...document.querySelectorAll('.sylc')];const full=document.querySelector('.wfull');
+ const items=[...w[3],w[0]];const rate=RATE();
+ const hl=i=>{chips.forEach((c,j)=>c.classList.toggle('hl',j===i));if(full)full.classList.toggle('hl',i===w[3].length)};
+ const gap=i=>setTimeout(()=>run(i+1),380);
+ const dev=(x,i)=>{if(!('speechSynthesis' in window))return gap(i);const u=new SpeechSynthesisUtterance(x);u.lang='ar-SA';if(voice)u.voice=voice;u.rate=rate;u.pitch=1.05;u.onend=()=>gap(i);u.onerror=()=>gap(i);speechSynthesis.speak(u)};
+ const run=i=>{if(tok!==blendTok)return;if(i>=items.length){hl(-1);duck(.07);return}duck(.03);hl(i);const x=items[i];
+  if(AUD[x]){const a=new Audio(AUD[x]);curA=a;a.playbackRate=rate<.6?.75:1;a.onended=()=>gap(i);a.onerror=()=>dev(x,i);const pr=a.play();if(pr&&pr.catch)pr.catch(()=>dev(x,i))}
+  else dev(x,i)};
+ run(0)}
 function allPhrases(){
   const P=new Set();const add=x=>{x=plain(x);if(x)P.add(x)};
   Q.forEach(q=>add(q.t));
@@ -902,13 +917,15 @@ function wordStep(st,prog){
   const ws=readable(doneNow).slice().sort((a,b)=>a[3].length-b[3].length||a[0].length-b[0].length);
   if(!ws.length)return next();
   const w=pick(ws.slice(0,6),1)[0];
+  window.__bw=w;
   show(topbar(prog)+`<div class="say">نقرأ كلمة مقطعًا مقطعًا <button class="sp" onclick="say(['نقرأ كلمة مقطعًا مقطعًا','${w[0]}'])">🔊</button></div>
   <div class="card" style="text-align:center"><div style="font-size:64px">${w[1]}</div>
    <div style="margin:8px 0">${w[3].map(s=>`<button class="sylc" onclick="say('${s}')">${s}</button>`).join('')}</div>
-   <div style="margin-top:10px;font-size:52px;font-weight:800;color:var(--teal2)">${w[2]} <button class="sp" onclick="say('${w[0]}')">🔊</button></div></div>
-  <p class="sub">اضغط كل مقطع واسمعه، ثم اقرأ الكلمة كاملة.</p>
+   <div class="wfull" style="margin-top:10px;font-size:52px;font-weight:800;color:var(--teal2)">${w[2]} <button class="sp" onclick="say('${w[0]}')">🔊</button></div>
+   <button class="btn alt" onclick="blend(window.__bw)">▶ اسمع وركّب</button></div>
+  <p class="sub">اضغط كل مقطع واسمعه، أو اضغط ▶ وشاهد المقاطع وهي تتركّب، ثم اقرأ الكلمة كاملة.</p>
   <div class="spacer"></div><button class="btn" onclick="next()">متابعة</button>`);
-  setTimeout(()=>say(['نقرأ كلمة مقطعًا مقطعًا',...w[3],w[0]]),300);
+  setTimeout(()=>blend(w),300);
 }
 function sentStep(st,prog){
   const k=SS.k,doneNow=[...k.done,...SS.lessons];
