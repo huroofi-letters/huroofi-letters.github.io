@@ -845,6 +845,49 @@ function mlDone(){confetti();fanfare();const st=ML;
  <button class="btn" onclick="missingLetterGame()">العب مرة أخرى</button>
  <button class="btn alt" onclick="games()">رجوع للألعاب</button>`);
  mlSay(['خلصنا! برافو عليكم يا أبطال!'])}
+/* لعبة ركّب واقرأ: تركيب الكلمة حرفًا حرفًا بالحركات (أسلوب بطاقات التركيب) */
+function agUnits(v){const M=/[\u064B-\u0652\u0670\u0653-\u065F\u06D6-\u06ED]/;const out=[];let cur='';
+ for(const ch of v){if(ch==='\u0640')continue;if(M.test(ch)){cur+=ch}else{if(cur)out.push(cur);cur=ch}}
+ if(cur)out.push(cur);
+ const merged=[];for(const u of out){
+  if(merged.length&&/^[\u0627\u0648\u064A\u0649\u0671\u064B-\u0652\u0670]+$/.test(u))merged[merged.length-1]+=u;
+  else merged.push(u)}
+ return merged}
+function assembleGame(){const k=kid();let pool=readable(k.done);if(pool.length<6)pool=WORDS.slice();
+ const cand=pool.filter(w=>{const u=agUnits(w[2]);return u.length>=2&&u.length<=4});
+ const rounds=sh(cand).slice(0,5);AG={rounds,i:0,score:0};
+ say(['يلا نركّب الكلمات حرفًا حرفًا!']);setTimeout(agRound,1300)}
+function agRound(){const k=kid();const st=AG;const w=st.rounds[st.i];const units=agUnits(w[2]);
+ const others=sh(WORDS.filter(x=>x[0]!==w[0])).slice(0,2);const opts=sh([w,...others]);
+ window.__ag={u:units,w:w};
+ show(`<div class="top"><button class="sp" onclick="games()">›</button><h3>ركّب واقرأ</h3><div class="stars">⭐ <span>${st.score}</span></div></div>
+ <div class="card" style="text-align:center">
+  <div style="display:flex;justify-content:center;align-items:center;gap:6px;flex-wrap:wrap">${units.map((u,i)=>`${i?'<span style="font-size:32px;font-weight:800;color:var(--teal2)">+</span>':''}<button class="sylc" style="border-width:3px;border-color:${WCOL[i%WCOL.length]};font-size:36px" onclick="say(window.__ag.u[${i}])">${u}</button>`).join('')}</div>
+  <div id="agbox" style="margin-top:14px;min-height:104px;background:#e0f2fe;border:3px solid #7dd3fc;border-radius:16px;display:flex;align-items:center;justify-content:center;gap:12px;font-size:50px;font-weight:800"><span class="small" style="font-size:17px">اضغط ▶ وركّب الكلمة</span></div>
+ </div>
+ <button class="btn alt" onclick="agPlay()">▶ اسمع وركّب</button>
+ <div style="display:grid;grid-template-columns:1fr;gap:10px;margin-top:10px">${opts.map((o,i)=>`<button class="ch" data-i="${i}" style="font-size:30px">${o[2]}</button>`).join('')}</div>
+ <p class="sub" id="agfb">&nbsp;</p>`);
+ setTimeout(()=>say(['اسمع الأجزاء وركّب الكلمة',...units]),400);
+ document.querySelectorAll('.ch').forEach(btn=>btn.onclick=()=>{const o=opts[+btn.dataset.i];
+  if(o[0]===w[0]){btn.classList.add('ok');document.querySelectorAll('.ch').forEach(x=>x.disabled=true);
+   st.score++;k.stars++;save();good();agReveal();
+   const P=ML_PRAISE[Math.floor(Math.random()*ML_PRAISE.length)];document.getElementById('agfb').textContent=P;
+   say([P,wKey(w)]);st.i++;setTimeout(st.i<st.rounds.length?agRound:agDone,2200)}
+  else{btn.disabled=true;btn.style.background='#eef2f7';btn.style.color='#94a3b8';
+   document.getElementById('agfb').textContent='حاول مرة أخرى!';say('حاول مرة تانية يا بطل!')}})}
+function agReveal(){const w=window.__ag.w;const box=document.getElementById('agbox');
+ if(box)box.innerHTML=`<span style="font-size:54px">${w[1]}</span><span style="color:var(--orange)">${w[2]}</span>`}
+function agPlay(){const a=window.__ag;say([...a.u,wKey(a.w)]);setTimeout(agReveal,(a.u.length+1)*950)}
+function agDone(){confetti();fanfare();const st=AG;
+ show(`<div class="top"><button class="sp" onclick="games()">›</button><h3>ركّب واقرأ</h3><span></span></div>
+ <div class="mascot" style="margin-top:6px">🎉</div>
+ <h2 style="text-align:center">برافو!</h2>
+ <p class="sub" style="text-align:center">ركّبتَ ⭐ ${st.score} من ${st.rounds.length} كلمات</p>
+ <div class="spacer"></div>
+ <button class="btn" onclick="assembleGame()">العب مرة تانية</button>
+ <button class="btn alt" onclick="games()">ارجع للألعاب</button>`);
+ say(['برافو! ركّبت الكلمات بنجاح!'])}
 /* لعبة اقرأ واختر: الصوت يسأل والطفل يلاقط الكلمة المكتوبة */
 const RC_WORDS=[['شَجَرَة','🌳'],['قِطَار','🚂'],['بَقَرَة','🐄'],['خَرُوف','🐑'],['أَسَد','🦁'],['قِرْد','🐒'],['نَجْمَة','⭐'],['قَلَم','✏️'],['بِنْت','👧'],['وَلَد','👦'],['سَيَّارَة','🚗'],['حِصَان','🐴'],['أَرْنَب','🐰'],['كُرْسِيّ','🪑'],['دِيك','🐓'],['عَيْن','👁️']];
 const RC_ALL=ML_WORDS.concat(RC_WORDS);
@@ -1156,6 +1199,7 @@ function games(){
   <button class="opt" onclick="lab()"><span class="e">🔍</span>ورشة الأحرف — تمييز بصري وسمعي وتصنيف</button>
   <button class="opt" onclick="missingLetterGame()"><span class="e">🔤</span>لعبة الحرف الناقص — أي حرف ينقص الكلمة؟</button>
   <button class="opt" onclick="readChooseGame()"><span class="e">🗣️</span>لعبة اقرأ واختر — اسمع والتقط الكلمة</button>
+  <button class="opt" onclick="assembleGame()"><span class="e">🧩</span>لعبة ركّب واقرأ — اسمع الأجزاء واصنع الكلمة</button>
   <button class="opt" onclick="videos()"><span class="e">🎬</span>فيديوهات حروفي — شاهد وتعلّم</button>
   <p class="sub">كل لعبة تتدرّب على ما تعلّمه ${k.name}. العبوا كما تشاءون!</p>`);
 }
