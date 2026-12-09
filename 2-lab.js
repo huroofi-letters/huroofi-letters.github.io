@@ -36,6 +36,13 @@
 .litem .x{font-size:80px;line-height:1.3}
 .lstk{font-size:110px;text-align:center;animation:pop .8s cubic-bezier(.2,2,.4,1);filter:drop-shadow(0 8px 10px rgba(0,0,0,.2))}
 .lvl{display:inline-block;background:linear-gradient(135deg,#fde047,#fb923c);color:#7c2d12;border-radius:99px;padding:4px 14px;font-weight:800;margin:6px 0;animation:pop .6s}
+.lab-sec.f{background:linear-gradient(135deg,#a78bfa,#f472b6)}
+.frows{display:flex;flex-direction:column;gap:10px;margin:10px 0}
+.frow{display:flex;align-items:center;gap:12px;background:#fff;border:3px solid var(--line);border-radius:22px;padding:10px 14px;font:inherit;cursor:pointer;text-align:right}
+.frow .fshape{font-size:54px;font-weight:800;color:var(--teal2);min-width:70px;text-align:center;line-height:1.4}
+.frow .fpos{font-size:15px;color:#6b7c8c;font-weight:700;flex:1}
+.frow .fword{font-size:30px;font-weight:800}
+.fred{color:#ee5d5d}
 `;document.head.appendChild(st)})();
 
 const LAB_DOTS={'ا':0,'ب':1,'ت':2,'ث':3,'ج':1,'ح':0,'خ':1,'د':0,'ذ':1,'ر':0,'ز':1,'س':0,'ش':3,'ص':0,'ض':1,'ط':0,'ظ':1,'ع':0,'غ':1,'ف':1,'ق':2,'ك':0,'ل':0,'م':0,'ن':1,'ه':0,'و':0,'ي':2};
@@ -52,9 +59,20 @@ const LAB_ACTS={
  a4:{g:'a',e:'🖼️',t:'أول صوت في الكلمة',d:'نسمع الحرف ونختار صورة تبدأ به',av:'🐰',kind:'choice'},
  c1:{g:'c',e:'⚫',t:'فرز الحروف بالنقاط',d:'بلا نقطة، نقطة، نقطتان',av:'🐻',kind:'sort'},
  c2:{g:'c',e:'🧺',t:'صور تحت حرفها',d:'نضع كل صورة تحت أول حرف فيها',av:'🐻',kind:'sort'},
- c3:{g:'c',e:'🐾',t:'حيوانات وطعام وأشياء',d:'نصنّف الصور في مجموعاتها',av:'🐻',kind:'sort'}
+ c3:{g:'c',e:'🐾',t:'حيوانات وطعام وأشياء',d:'نصنّف الصور في مجموعاتها',av:'🐻',kind:'sort'},
+ f1:{g:'f',e:'🧩',t:'أشكال الحرف',d:'منفصل وفي أول ووسط وآخر الكلمة',av:'🦉',kind:'forms'}
 };
 const LAB_GRP={v:['👁️ التمييز البصري','نرى ونقارن شكل الحروف'],a:['👂 التمييز السمعي','نسمع بتركيز ونميّز الأصوات'],c:['🧺 التصنيف','نفرز الحروف والصور في مجموعات']};
+LAB_GRP.f=['🧩 أشكال الحرف','نرى شكل الحرف في كل موضع من الكلمة'];
+const LAB_FORMS={
+ 'ا':{w:[['أَسَد','🦁'],['فَأْر','🐭'],['قَرَأ','📖']]},
+ 'ب':{w:[['بَطَّة','🦆'],['حَبْل','🪢'],['أَرْنُب','🐰']],iso:['كِتَاب','📖']},
+ 'ج':{w:[['جَمَل','🐪'],['نَجْم','⭐'],['ثَلْج','❄️']],iso:['بُرْج','🗼']},
+ 'د':{w:[['دِيك','🐓'],['وَرْدَة','🌹'],['قِرْد','🐒']]},
+ 'ذ':{w:[['ذَهَب','🥇'],['أُذُن','👂'],['أُسْتَاذ','👨‍🏫']]},
+ 'خ':{w:[['خَرُوف','🐑'],['نَخْلَة','🌴'],['بِطِّيخ','🍉']],iso:['صَارُوخ','🚀']},
+ 'ح':{w:[['حُوت','🐋'],['نَحْلَة','🐝'],['تُفَّاح','🍎']],iso:['مِفْتَاح','🔑']}
+};
 const LABK='huroofi_lab_v1';
 let LABS=(()=>{try{return JSON.parse(localStorage.getItem(LABK))||{}}catch(e){return{}}})();
 LABS.lv=LABS.lv||{};LABS.st=LABS.st||[];LABS.miss=LABS.miss||{};
@@ -95,7 +113,8 @@ function labStart(id){
   RS={id,lv,pool,a,i:0,first:0,stars:0,mistake:false};
   if(a.kind==='choice'){RS.n=[4,5,6][lv-1];RS.tasks=Array.from({length:RS.n},()=>labMake(id,lv,pool))}
   else if(a.kind==='find'){RS.n=3;RS.tasks=Array.from({length:3},()=>labMakeFind(lv,pool))}
-  else{RS.sort=labMakeSort(id,lv,pool);RS.n=RS.sort.items.length;RS.placed=[]}
+  else if(a.kind==='sort'){RS.sort=labMakeSort(id,lv,pool);RS.n=RS.sort.items.length;RS.placed=[]}
+  else{RS.n=2;const pf=pool.filter(c=>LAB_FORMS[c]);RS.fc=pf.length?labLetter(pf):'ب';RS.qrows=sh(LAB_FORMS[RS.fc].w.map((x,i)=>i))}
   labStep();
 }
 function labHead(txt,sayArr){
@@ -110,6 +129,7 @@ function labStep(){
   const a=RS.a;
   if(a.kind==='choice')return labChoice();
   if(a.kind==='find')return labFind();
+  if(a.kind==='forms')return labFormsStep();
   return labSortStep();
 }
 
@@ -211,6 +231,34 @@ function labSortStep(){
 }
 
 /* ---------- نهاية الجولة والتكيّف ---------- */
+function labFormsStep(){
+  const c=RS.fc,d=LAB_FORMS[c],f=forms(c),join=!NOJOIN.includes(c);
+  const LBL=[['في أول الكلمة','فِي أَوَّلِ الْكَلِمَةِ'],['في وسط الكلمة','فِي وَسَطِ الْكَلِمَةِ'],['في آخر الكلمة','فِي آخِرِ الْكَلِمَةِ']];
+  if(!RS.taught){
+    const shape=i=>!join?f.iso:(i===0?f.ini:i===1?f.mid:f.fin);
+    const rows=d.w.map((x,i)=>`<button class="frow" onclick="say(['${LBL[i][1]}','${x[0]}'])"><span class="fshape">${shape(i)}</span><span class="fpos">${LBL[i][0]}</span><span class="fword">${x[1]} ${x[0]}</span></button>`).join('');
+    const iso=d.iso?`<button class="frow" onclick="say(['مُنْفَصِلٌ','${d.iso[0]}'])"><span class="fshape">${f.iso}</span><span class="fpos">منفصل</span><span class="fword">${d.iso[1]} ${d.iso[0]}</span></button>`:'';
+    RS.cur=['أَشْكَالُ الْحَرْفِ',byC[c].name];
+    show(labHead('أشكال حرف '+byC[c].name)+`<div class="lbig" style="font-size:84px">${c}</div><div class="frows">${rows}${iso}</div><p class="sub" style="text-align:center">اضغط كل شكل واسمعه</p><button class="btn" id="fgo">جاهز 🎧</button>`);
+    $('#fgo').onclick=()=>{RS.taught=true;labFormsStep()};
+    setTimeout(()=>say(['أَشْكَالُ الْحَرْفِ',byC[c].name,'اِضْغَطْ كُلَّ شَكْلٍ وَاسْمَعْهُ']),400);
+    return;
+  }
+  const ri=RS.qrows[RS.i%RS.qrows.length],x=d.w[ri];
+  const ltrs=[...x[0]].filter(ch=>!/[ً-ْٰ]/.test(ch));
+  const occ=[];ltrs.forEach((ch,i)=>{if(normL(ch)===c)occ.push(i)});
+  const target=ri===0?occ[0]:ri===2?occ[occ.length-1]:occ[0];
+  let li=0,dispW='';for(const ch of x[0]){if(/[ً-ْٰ]/.test(ch)){dispW+=ch;continue}dispW+=(li===target?'<span class="fred">'+ch+'</span>':ch);li++}
+  const opts=sh([0,1,2]);
+  RS.cur=['أَيْنَ تَرَى الْحَرْفَ فِي الْكَلِمَةِ؟'];
+  show(labHead('أين ترى حرف '+byC[c].name+'؟')+`<div class="card" style="text-align:center"><div style="font-size:44px">${x[1]}</div><div style="font-size:54px;font-weight:800">${dispW}</div></div><div class="lt-grid" style="grid-template-columns:1fr">${opts.map(p=>`<button class="lt c${p}" data-p="${p}">${LBL[p][0]}</button>`).join('')}</div><div class="small" id="fb" style="text-align:center"></div>`);
+  let mist=false;
+  document.querySelectorAll('.lt').forEach(b=>b.onclick=()=>{const p=+b.dataset.p;
+    if(p===ri){b.classList.add('ok');labCheer();labOK(!mist);if(!mist&&LABS.miss[c])LABS.miss[c]--;labSave();$('#fb').textContent='أحسنت!';say([LBL[p][1],'أحسنت!']);setTimeout(labNext,1500)}
+    else{b.classList.add('no');mist=true;RS.mistake=true;LABS.miss[c]=(LABS.miss[c]||0)+1;labSave();bad();say('حاول مرة أخرى')}});
+  setTimeout(()=>say('أَيْنَ تَرَى الْحَرْفَ فِي الْكَلِمَةِ؟'),300);
+}
+
 function labFinish(){
   const id=RS.id,acc=RS.first/RS.n;let up=false;const old=labLv(id);
   if(acc>=.8&&old<3){LABS.lv[id]=old+1;up=true}else if(acc<=.5&&old>1){LABS.lv[id]=old-1}
