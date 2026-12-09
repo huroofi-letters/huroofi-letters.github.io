@@ -589,8 +589,8 @@ function maddchantStep(st,prog){
 }
 /* مُختبر المَدّ: هل في الكلمة مَدّ؟ (بأسلوب فيديو المرجع: جَلَسَ ← جَالِسَ) */
 const MYN_Q='هَلْ فِي هَذِهِ الْكَلِمَةِ مَدٌّ؟',MYN_Y='فِيهَا مَدٌّ',MYN_N='مَا فِيهَا مَدٌّ',MYN_L='اِسْمَعِ الكَلِمَةَ';
-const MADD_RE=/\u064E\u0627|\u064F\u0648|\u0650\u064A/;
-const LEEN_RE=/\u064E\u064A|\u064E\u0648/;
+const MADD_RE=/[\u064E\u0651]{1,2}\u0627|[\u064F\u0651]{1,2}\u0648|[\u0650\u0651]{1,2}\u064A/;
+const LEEN_RE=/[\u064E\u0651]{1,2}\u064A|[\u064E\u0651]{1,2}\u0648/;
 function maddyntStep(st,prog){
  window.__mys=['المَدُّ يُطِيلُ الصَّوْتَ','جَلَسَ','جَالِسَ'];
  show(topbar(prog)+`<div class="say">المَدّ يُطيل الصوت <button class="sp" onclick="say(window.__mys)">🔊</button></div>
