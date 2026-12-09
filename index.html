@@ -405,10 +405,10 @@ function home(){
   <button class="btn" style="background:linear-gradient(135deg,#0ea5e9,#0d9488);box-shadow:0 5px 0 #0f766e" onclick="wgHome()"><span class="e">💬</span>كلماتي: عكسها ومعناها ومذكر ومؤنث</button>
   <button class="btn" style="background:linear-gradient(135deg,#475569,#1e293b);box-shadow:0 5px 0 #0f172a" onclick="rtGate()"><span class="e">🧑‍🏫</span>فحص القراءة: الصف الثاني (للمعلم)</button>
   <h3 style="margin-top:22px">خريطة الأحرف (${k.done.length}/28)</h3>
-  <div class="map">${L.map(x=>`<span class="${k.done.includes(x.c)?'d':lessons.includes(x.c)?'n':''}" onclick="${k.done.includes(x.c)?`explore('${x.c}')`:''}">${x.c}${k.done.includes(x.c)?`<small>${x.emoji}</small>`:''}</span>`).join('')}</div>
+  <div class="map">${L.map((x,i)=>{const h=BH4[i%4];const d=k.done.includes(x.c);return `<span class="${d?'d':lessons.includes(x.c)?'n':''}" style="background:${BPAL[i%7]};font-size:28px;padding:8px 0" onclick="${d?`explore('${x.c}')`:`mapSay(${i})`}">${x.c+h}${d?`<small>${x.emoji}</small>`:''}</span>`}).join('')}</div>
   <h3 style="margin-top:16px">الأرقام (${k.nums.length}/10)</h3>
   <div class="map num">${[...'0123456789'].map(d=>`<span class="${k.nums.includes(d)?'d':d===nn?'n':''}">${d}</span>`).join('')}</div>
-  <p class="small" style="text-align:center;margin-top:14px">اضغط على حرف ملوّن لتراه مرة ثانية. كل حرف تتعلمه يعطيك ملصقًا جديدًا.</p>
+  <p class="small" style="text-align:center;margin-top:14px">اضغط أي حرف لسماعه بحركته. الحرف الذي تعلّمتَه يفتح درسه من جديد ويعطيك ملصقًا.</p>
   <button class="btn alt" onclick="parent_()">📋 تقرير ولي الأمر</button>`);
 }
 function kids(){
@@ -489,6 +489,9 @@ function session(review){
 }
 // ====== أقرأ: المقاطع الطويلة (المدود) ======
 const MADD=[[FATHA,'ا','الألف'],[DAMMA,'و','الواو'],[KASRA,'ي','الياء']];
+const BH4=[FATHA,DAMMA,SUKUN,TANWIN];
+const BPAL=['#ffe3ec','#e3f0ff','#e8fae3','#fff3d1','#f3e8ff','#e0f7f4','#ffe8d9'];
+function mapSay(i){const x=L[i];say(x.c+BH4[i%4])}
 const maddOf=c=>MADD.map(m=>[c+m[0],m[1],m[2],c+m[0]+m[1]]);
 function readHome(){
   const k=kid();
