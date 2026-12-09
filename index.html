@@ -425,7 +425,7 @@ function home(){
   <button class="btn" style="background:linear-gradient(135deg,#8b5cf6,#ec4899);box-shadow:0 5px 0 #6d28d9" onclick="lab()">🔍👂🧺 ورشة الأحرف: بصر وسمع وتصنيف</button>
   <button class="btn" style="background:linear-gradient(135deg,#0ea5e9,#2563eb);box-shadow:0 5px 0 #1d4ed8" onclick="he()">עברית 🔊 العبرية للصف الأول</button><button class="btn" style="background:linear-gradient(135deg,#16a34a,#15803d);box-shadow:0 5px 0 #166534" onclick="en()">English 🔊 الإنجليزية للصف الثاني</button>
   <button class="btn alt" onclick="basics()">عالمي الصغير: ألوان وأشكال وأشياء</button>
-  <button class="btn" style="background:linear-gradient(135deg,#f59e0b,#ef4444);box-shadow:0 5px 0 #b91c1c" onclick="readHome()"><span class="e">${k.done.length?'📖':'🔒'}</span>أقرأ: المقاطع الطويلة${k.done.length?'':` <span class="small">(تُفتح بعد أول حرف)</span>`}</button>
+  <button class="btn" style="background:linear-gradient(135deg,#f59e0b,#ef4444);box-shadow:0 5px 0 #b91c1c" onclick="readHome()"><span class="e">${k.done.length?'📖':'🔒'}</span>أقرأ: الحركات والمقاطع${k.done.length?'':` <span class="small">(تُفتح بعد أول حرف)</span>`}</button>
   <button class="btn" style="background:linear-gradient(135deg,#0ea5e9,#0d9488);box-shadow:0 5px 0 #0f766e" onclick="wgHome()"><span class="e">💬</span>كلماتي: عكسها ومعناها ومذكر ومؤنث</button>
   <button class="btn" style="background:linear-gradient(135deg,#475569,#1e293b);box-shadow:0 5px 0 #0f172a" onclick="rtGate()"><span class="e">🧑‍🏫</span>فحص القراءة: الصف الثاني (للمعلم)</button>
   <h3 style="margin-top:22px">خريطة الأحرف (${k.done.length}/28)</h3>
@@ -462,7 +462,7 @@ function skDue(k,limit){const needs=[],rech=[];const sk=k.skill||{};for(const id
 function skGrid(k){const sk=k.skill||{};const st=id=>sk[id]?skState(sk[id].evts):'untried';
  const I={untried:'⚪',needs:'🟠',ok:'🟢',solid:'🔵'};
  if(!k.done.length)return'<p class="small">تظهر بعد تعلّم أوّل حرف.</p>';
- return k.done.map(c=>`<div style="display:flex;align-items:center;gap:6px;margin:4px 0;font-size:14px"><b style="min-width:20px">${c}</b><span title="المد بالألف">${I[st(c+':madd:alif')]}</span><span title="المد بالواو">${I[st(c+':madd:waw')]}</span><span title="المد بالياء">${I[st(c+':madd:ya')]}</span><span class="small">|</span><span title="أول الكلمة">${I[st(c+':pos:first')]}</span><span title="وسط الكلمة">${I[st(c+':pos:mid')]}</span><span title="آخر الكلمة">${I[st(c+':pos:end')]}</span></div>`).join('')+'<p class="small">المد: ألف · واو · ياء &nbsp;|&nbsp; المكان: أوّل · وسط · آخر</p>'}
+ return k.done.map(c=>`<div style="display:flex;align-items:center;gap:6px;margin:4px 0;font-size:14px"><b style="min-width:20px">${c}</b><span title="الفتحة">${I[st(c+':har:fatha')]}</span><span title="الضمة">${I[st(c+':har:damma')]}</span><span title="الكسرة">${I[st(c+':har:kasra')]}</span><span class="small">|</span><span title="المد بالألف">${I[st(c+':madd:alif')]}</span><span title="المد بالواو">${I[st(c+':madd:waw')]}</span><span title="المد بالياء">${I[st(c+':madd:ya')]}</span><span class="small">|</span><span title="أول الكلمة">${I[st(c+':pos:first')]}</span><span title="وسط الكلمة">${I[st(c+':pos:mid')]}</span><span title="آخر الكلمة">${I[st(c+':pos:end')]}</span></div>`).join('')+'<p class="small">الحركات: فتحة · ضمة · كسرة &nbsp;|&nbsp; المد: ألف · واو · ياء &nbsp;|&nbsp; المكان: أوّل · وسط · آخر</p>'}
 window.SK_REC=skRec;
 
 // ====== الجلسة ======
@@ -486,7 +486,7 @@ function session(review){
   const rev=dueList(k,lessons).slice(0,review||bigReview?5:Math.max(k.plan.review,2));
   if(bigReview)setTimeout(()=>say('اليوم جلسة مراجعة! نتذكر الأحرف والمقاطع والكلمات'),800);
   SS={lessons,nn,steps:[],i:0,stars:0,k};
-  skDue(k,3).forEach(id=>{const p=id.split(':');if(p[1]==='madd'&&byC[p[0]])SS.steps.push({t:'maddquiz',c:p[0]})});
+  skDue(k,3).forEach(id=>{const p=id.split(':');if(p[1]==='madd'&&byC[p[0]])SS.steps.push({t:'maddquiz',c:p[0]});else if(p[1]==='har'&&byC[p[0]])SS.steps.push({t:'harquiz',c:p[0],vi:SK_HAR.indexOf(p[2])})});
   if(!k.seen)k.seen=[];
   say('مرحبًا '+(k.say||k.name));
   if(isAr(k.name)&&nameLetters(k.name).length){
@@ -497,6 +497,7 @@ function session(review){
   const after=k.done.length+lessons.length;
   // دروس خاصة بالحركات
   if(!review&&after>=3&&!k.seen.includes('har1'))SS.steps.push({t:'concept',id:'har1'});
+  if(!review&&after>=8&&!k.seen.includes('sukoon'))SS.steps.push({t:'sukoon'});
   if(!review&&after>=12&&!k.seen.includes('har2'))SS.steps.push({t:'concept',id:'har2'});
   rev.forEach(c=>SS.steps.push({t:'quiz',c,n:2,r:true}));
   lessons.forEach(c=>{SS.steps.push({t:'intro',c});SS.steps.push({t:'learn',c});SS.steps.push({t:'blend',c});SS.steps.push({t:'trace',c});SS.steps.push({t:'quiz',c,n:k.plan.qCount})});
@@ -521,11 +522,12 @@ function readHome(){
   const k=kid();
   if(!k.done.length){say('تعلّم حرفًا أولًا ثم عد إلى هنا');return}
   show(`<div class="top"><button class="sp" onclick="home()">›</button><h3>أقرأ 📖</h3><span></span></div>
-  <div class="say">نقرأ المقاطع الطويلة: الحرف مع الألف والواو والياء</div>
-  <div class="card" style="text-align:center"><div class="small">اختر حرفًا تعلّمتَه</div>
+  <div class="card" style="text-align:center"><div class="small">المقاطع القصيرة: الحرف مع الفتحة والضمة والكسرة</div>
+  <div class="map">${k.done.map(c=>`<span class="d" onclick="harLetter('${c}')">${c}</span>`).join('')}</div></div>
+  <div class="card" style="text-align:center"><div class="small">المقاطع الطويلة: الحرف مع الألف والواو والياء</div>
   <div class="map">${k.done.map(c=>`<span class="d" onclick="readLetter('${c}')">${c}</span>`).join('')}</div></div>
-  ${k.done.length>1?`<button class="btn alt" onclick="readMix()">🎲 مراجعة مقاطع كل ما تعلّمتَه</button>`:''}`);
-  setTimeout(()=>say('نقرأ المقاطع الطويلة. اختر حرفًا'),300);
+  ${k.done.length>1?`<button class="btn alt" onclick="harMix()">🎲 مراجعة حركات كل ما تعلّمتَه</button> <button class="btn alt" onclick="readMix()">🎲 مراجعة مدود كل ما تعلّمتَه</button>`:''}`);
+  setTimeout(()=>say('نقرأ المقاطع القصيرة والطويلة. اختر حرفًا'),300);
 }
 function readLetter(c){
   SS={lessons:[],nn:[],steps:[{t:'madd',c,mi:0},{t:'madd',c,mi:1},{t:'madd',c,mi:2},{t:'maddchant',c},{t:'maddynt',c},{t:'maddyn',c},{t:'maddquiz',c}],i:0,stars:0,k:kid(),explore:true};
@@ -561,6 +563,89 @@ function maddquizStep(st,prog){
     if(b.dataset.o===ans){b.classList.add('ok');good();SS.stars++;k.stars++;skRec(skid,ans,true,wrong===0,!!window.__mqc);const P=praise();$('#fb').textContent=P;say(P);lock();setTimeout(next,900)}
     else{b.classList.add('no');bad();wrong++;if(wrong===1)skRec(skid,ans,false,false,!!window.__mqc);$('#fb').textContent='حاول مرة أخرى!';say('حاول مرة أخرى')}
   });
+}
+/* وحدات الحركات القصيرة: الحرف مع فتحة/ضمة/كسرة — لعب مُسجَّل يغذّي خطة التعلّم (على الجهاز فقط) */
+const SK_HAR=['fatha','kasra','damma'];
+const HARDSP=[0,2,1];
+function harLetter(c){
+  SS={lessons:[],nn:[],steps:[{t:'harteach',c},{t:'harquiz',c}],i:0,stars:0,k:kid(),explore:true};
+  next();
+}
+function harMix(){
+  const k=kid();if(!k.done.length){say('تعلّم حرفًا أولًا ثم عد إلى هنا');return}
+  const cs=pick(k.done,Math.min(5,k.done.length));
+  SS={lessons:[],nn:[],steps:cs.map(c=>({t:'harquiz',c})),i:0,stars:0,k:kid(),explore:true};
+  next();
+}
+function harteachStep(st,prog){
+  const x=byC[st.c];
+  window.__hs=HARDSP.map(vi=>st.c+HAR[vi][0]);
+  show(topbar(prog)+`<div class="say">${x.name} مع الحركات الثلاث <button class="sp" onclick="say(window.__hs)">🔊</button></div>
+  <div class="card">${HARDSP.map((vi,i)=>`<div class="mark"><button class="sp" onclick="say(window.__hs[${i}])">🔊</button><b style="font-size:46px">${st.c}${HAR[vi][0]}</b><span>${HAR[vi][1]}: علامة ${HAR[vi][2]}</span></div>`).join('')}</div>
+  <p class="sub">نفس الحرف، ثلاثة أصوات! اضغط 🔊 واسمع الفرق.</p>
+  <div class="spacer"></div><button class="btn" onclick="next()">متابعة</button>`);
+  setTimeout(()=>say([x.name+' مع الحركات',...window.__hs]),300);
+}
+function harquizStep(st,prog){
+  const k=SS.k;
+  const vs=st.vi!==undefined&&st.vi>=0?[st.vi,...sh([0,1,2].filter(v=>v!==st.vi)),st.vi]:sh([0,1,2,0,1,2]);
+  let ri=0;
+  const go=()=>{
+    if(ri>=vs.length)return next();
+    const vi=vs[ri],syl=st.c+HAR[vi][0],skid=st.c+':har:'+SK_HAR[vi];
+    window.__hq=syl;window.__hqc=0;let tries=0;
+    const opts=sh([0,1,2].map(v=>st.c+HAR[v][0]));
+    show(topbar(prog)+`<div class="say">اسمع المقطع واختره <span class="small">(${ri+1}/${vs.length})</span> <button class="sp" onclick="window.__hqc=1;say(window.__hq)">🔊</button></div>
+    <div style="height:10px"></div>
+    <div class="grid4">${opts.map((o,i)=>`<button class="ch" data-i="${i}" style="font-size:44px;font-weight:800">${o}</button>`).join('')}</div>
+    <p class="sub" id="fb">&nbsp;</p>`);
+    setTimeout(()=>say(window.__hq),400);
+    const lock=()=>document.querySelectorAll('.ch').forEach(x=>x.onclick=null);
+    document.querySelectorAll('.ch').forEach(b=>b.onclick=()=>{
+      if(opts[+b.dataset.i]===syl){b.classList.add('ok');good();SS.stars++;k.stars++;skRec(skid,syl,true,tries===0,!!window.__hqc);save();const P=praise();$('#fb').textContent=P;say(P);lock();ri++;setTimeout(go,900)}
+      else{b.classList.add('no');bad();tries++;if(tries===1){skRec(skid,syl,false,false,!!window.__hqc);save()}$('#fb').textContent='حاول مرة أخرى!';say('حاول مرة أخرى');
+        if(tries>=2){document.querySelectorAll('.ch').forEach(x=>{if(opts[+x.dataset.i]===syl)x.classList.add('ok')});lock();$('#fb').textContent='هذا هو الصحيح';setTimeout(()=>say(window.__hq),200);ri++;setTimeout(go,1800)}}
+    });
+  };
+  go();
+}
+/* مُفسِّر السكون: علامة توقف الصوت (بأسلوب فيديوهات المرجع) */
+function sukoonStep(st,prog){
+  const k=SS.k;
+  window.__skt={w:'السُّكُون',intro:'السُّكُونُ عَلَامَةٌ صَغِيرَةٌ فَوْقَ الْحَرْفِ',expl:'الْحَرْفُ السَّاكِنُ بِلَا حَرَكَةٍ، نُوقِفُ الصَّوْتَ عِنْدَهُ',diff:'اِسْمَعِ الْفَرْقَ',quiz:'أَيْنَ السُّكُونُ؟'};
+  const teach=()=>{
+    show(topbar(prog)+`<div class="say">اليوم نتعلّم علامة جديدة: السُّكُون <button class="sp" onclick="say(window.__skt.w)">🔊</button></div>
+    <div class="card" style="text-align:center"><div style="font-size:110px;font-weight:800;line-height:1.3">بْ</div>
+    <p class="sub">${window.__skt.intro} <button class="sp" onclick="say(window.__skt.intro)">🔊</button><br>${window.__skt.expl} <button class="sp" onclick="say(window.__skt.expl)">🔊</button></p></div>
+    <div class="card"><div class="mark"><button class="sp" onclick="say('بَ')">🔊</button><b style="font-size:44px">بَ</b><span>الفتحة تفتح الصوت</span></div>
+    <div class="mark"><button class="sp" onclick="say('بْ')">🔊</button><b style="font-size:44px;color:var(--orange)">بْ</b><span>السكون يوقفه</span></div></div>
+    <div style="text-align:center;margin-bottom:10px"><button class="btn alt" onclick="say([window.__skt.diff,'بَ','بْ'])">🔊 اِسْمَعِ الْفَرْقَ</button></div>
+    <div class="card" style="text-align:center"><div class="small">مع السكون نقرأ كلمات جديدة</div>
+    <div style="font-size:54px;font-weight:800;margin:6px">بَا<span style="color:var(--orange)">بْ</span> 🚪 <button class="sp" onclick="say('بَابْ')">🔊</button></div>
+    <div class="small">نسمع «بْ» في آخر الكلمة</div></div>
+    <div class="spacer"></div><button class="btn" onclick="window.__skq()">هيا نلعب</button>`);
+    setTimeout(()=>say([window.__skt.w,window.__skt.intro,window.__skt.expl]),300);
+  };
+  const rounds=[{a:'بْ',o:'بَ'},{a:'نْ',o:'نَ'},{a:'مْ',o:'مُ'}];
+  let ri=0;
+  const quiz=()=>{
+    if(ri>=rounds.length){k.seen.push('sukoon');save();return next()}
+    const r=rounds[ri];window.__ska=r.a;let tries=0;
+    const opts=sh([r.a,r.o]);
+    show(topbar(prog)+`<div class="say">${window.__skt.quiz} <button class="sp" onclick="say([window.__skt.quiz,window.__ska])">🔊</button></div>
+    <div style="height:10px"></div>
+    <div class="grid4">${opts.map((o,i)=>`<button class="ch" data-i="${i}" style="font-size:52px;font-weight:800">${o}</button>`).join('')}</div>
+    <p class="sub" id="fb">&nbsp;</p>`);
+    setTimeout(()=>say([window.__skt.quiz,r.a]),400);
+    const lock=()=>document.querySelectorAll('.ch').forEach(x=>x.onclick=null);
+    document.querySelectorAll('.ch').forEach(b=>b.onclick=()=>{
+      if(opts[+b.dataset.i]===r.a){b.classList.add('ok');good();SS.stars++;k.stars++;save();const P=praise();$('#fb').textContent=P;say(P);lock();ri++;setTimeout(quiz,900)}
+      else{b.classList.add('no');bad();tries++;$('#fb').textContent='حاول مرة أخرى!';say('حاول مرة أخرى');
+        if(tries>=2){document.querySelectorAll('.ch').forEach(x=>{if(opts[+x.dataset.i]===r.a)x.classList.add('ok')});lock();$('#fb').textContent='هذا هو الصحيح';setTimeout(()=>say(window.__ska),200);ri++;setTimeout(quiz,1800)}}
+    });
+  };
+  window.__skq=quiz;
+  teach();
 }
 /* أنشودة المد: مقطع + كلمة، تكرار مع تظليل متزامن (بأسلوب فيديوهات المرجع) */
 const CHANT_W={'ب':[['بَاب','🚪'],['بُومَة','🦉'],['حَبِيبِي','❤️']],'ت':[['كِتَاب','📖'],['تُوت','🍓'],['تِين','']],'ث':[['أَثَاث','🪑'],['ثُوم','🧄'],['ثِيرَان','🐂']],'ج':[['جَار','🏠'],null,['جِيب','👖']],'ح':[['حَافِلَة','🚌'],['حُوت','🐋'],null],'خ':[['خَاتَم','💍'],['خُوخ','🍑'],['خِيَار','🥒']],'د':[['دَار','🏡'],['دُود','🐛'],['دِيك','🐓']],'ر':[['رَادْيُو','📻'],null,['رِيشَة','🪶']],'س':[['سَاعَة','⌚'],['سُوق','🛒'],['سِينِمَا','🎬']],'ش':[['شَارِع','🛣'],['شُورْبَة','🍲'],null],'ع':[['عَالَم','🌍'],null,['عِيد','🎉']],'غ':[['غَابَة','🌲'],['غُورِيلَّا','🦍'],['رَغِيف','🍞']],'ف':[['فَانُوس','🏮'],['فُول','🫘'],['فِيل','🐘']],'ن':[['نَار','🔥'],['نُور','💡'],['نِيل','🌊']],'م':[['مَاء','💧'],['مُوز','🍌'],null]};
@@ -1007,14 +1092,14 @@ function hroundStep(st,prog){
     <p class="sub">${x.c} + ${TAT}${h[0]} = ${syl}</p><div class="spacer"></div><button class="btn" id="hgo">جرّب</button>`);
     setTimeout(()=>say([x.name,'مع ال'+h[1],syl]),250);$('#hgo').onclick=quiz};
   const quiz=()=>{
-    const opts=sh([syl,...pick(k.plan.order.filter(c=>c!==st.c),2).map(c=>c+h[0])]);let tries=0;
-    show(topbar(prog)+`<div class="say">اسمع المقطع واختره <button class="sp" onclick="say('${syl}')">🔊</button></div>
+    const opts=sh([syl,...pick(k.plan.order.filter(c=>c!==st.c),2).map(c=>c+h[0])]);let tries=0;window.__hrc=0;
+    show(topbar(prog)+`<div class="say">اسمع المقطع واختره <button class="sp" onclick="window.__hrc=1;say('${syl}')">🔊</button></div>
     <div class="grid4">${opts.map(o=>`<button class="ch" data-o="${o}">${o}</button>`).join('')}</div><p class="sub" id="hfb">&nbsp;</p>`);
     setTimeout(()=>say(['اسمع المقطع واختره',syl]),250);
     const lock=()=>document.querySelectorAll('.ch').forEach(b=>b.onclick=null);
     document.querySelectorAll('.ch').forEach(b=>b.onclick=()=>{
-      if(b.dataset.o===syl){b.classList.add('ok');good();SS.stars++;k.stars++;save();lock();const P=praise();$('#hfb').textContent=P;say(P);setTimeout(next,1300)}
-      else{b.classList.add('no');bad();tries++;$('#hfb').textContent='حاول مرة ثانية';
+      if(b.dataset.o===syl){b.classList.add('ok');good();SS.stars++;k.stars++;skRec(st.c+':har:'+SK_HAR[st.r],syl,true,tries===0,!!window.__hrc);save();lock();const P=praise();$('#hfb').textContent=P;say(P);setTimeout(next,1300)}
+      else{b.classList.add('no');bad();tries++;if(tries===1){skRec(st.c+':har:'+SK_HAR[st.r],syl,false,false,!!window.__hrc);save()}$('#hfb').textContent='حاول مرة ثانية';
         if(tries>=2){document.querySelectorAll('.ch').forEach(x2=>{if(x2.dataset.o===syl)x2.classList.add('ok')});lock();setTimeout(()=>say(syl),300);setTimeout(next,1800)}}
     });
   };
