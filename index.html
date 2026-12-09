@@ -1256,7 +1256,7 @@ let RT=null;
 const rtShow=h=>{show('');if(RT&&RT.iv){clearInterval(RT.iv);RT.iv=null;RT.on=false}app.innerHTML=h;window.scrollTo(0,0)};
 const rtTime=()=>{const s=RT?RT.secs:0;return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 const rtEsc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-const RTGATE='2ba753b8055b16b388fcaeeacee022c1c9cd778de0bc1ca20694256ba792d8e0';
+const RTGATE='e0bc60c82713f64ef8a57c0c40d02ce24fd0141d5cc3086259c19b1e62a62bea';
 async function rtGate(){
  let ok=false;try{ok=localStorage.getItem('huroofi_teacher')===RTGATE}catch(e){}
  if(ok){rtHome();return}
