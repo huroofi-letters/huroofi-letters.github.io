@@ -1543,6 +1543,8 @@ function rtHome(){
  <button class="btn" onclick="rtStart('cards',1,'a')">🃏 ${RTSETS[1].n}</button>
  <h3>مهمة قراءة النص</h3>
  <button class="btn" style="background:linear-gradient(135deg,#f59e0b,#ef4444);box-shadow:0 5px 0 #b91c1c" onclick="rtStart('pass',0,'b')">📖 نص «الأرنب»</button>
+ <h3>المسار العلاجي</h3>
+ <button class="btn" style="background:linear-gradient(135deg,#8b5cf6,#6d28d9);box-shadow:0 5px 0 #4c1d95" onclick="rtTrack()">🛟 المسار العلاجي للقراءة — 8 أسابيع</button>
  <p class="small">بطاقات الكلمات تعمل بالمعيار أ أو ب ويمكن تبديله داخل الفحص. نتائج نص «الأرنب» تُعرض كملاحظات أولية بدون حكم رسمي حتى اعتماد معياره. لا تُحفظ أي بيانات: الاسم والنتيجة يختفيان عند الخروج.</p>`);
 }
 function rtStart(task,set,crit){
@@ -1638,6 +1640,7 @@ function rtFinish(){
  <div class="card"><div class="small">ملاحظات</div><textarea id="rtnotes" rows="3" style="width:100%;margin:8px 0" placeholder="تردد، حذف، إبدال حروف..."></textarea></div>
  <div class="row noprint"><button class="btn" style="margin:0" onclick="rtCopy()">📋 نسخ الملخص</button><button class="btn alt" style="margin:0" onclick="window.print()">🖨 طباعة</button></div>
  <button class="btn noprint" style="background:linear-gradient(135deg,#16a34a,#15803d);box-shadow:0 5px 0 #166534" onclick="rtHome()">🔄 فحص جديد</button>
+ <button class="btn alt noprint" onclick="rtTrack()">🛟 فتح المسار العلاجي</button>
  <p class="small">لا تُحفظ أي بيانات في التطبيق؛ انسخ الملخص أو اطبعه قبل الخروج.</p>`);
   return;
  }
@@ -1663,6 +1666,7 @@ function rtFinish(){
  <div class="card"><div class="small">ملاحظات</div><textarea id="rtnotes" rows="3" style="width:100%;margin:8px 0" placeholder="تردد، حذف، إبدال حروف..."></textarea></div>
  <div class="row noprint"><button class="btn" style="margin:0" onclick="rtCopy()">📋 نسخ الملخص</button><button class="btn alt" style="margin:0" onclick="window.print()">🖨 طباعة</button></div>
  <button class="btn noprint" style="background:linear-gradient(135deg,#16a34a,#15803d);box-shadow:0 5px 0 #166534" onclick="rtHome()">🔄 فحص جديد</button>
+ <button class="btn alt noprint" onclick="rtTrack()">🛟 فتح المسار العلاجي</button>
  <p class="small">لا تُحفظ أي بيانات في التطبيق؛ انسخ الملخص أو اطبعه قبل الخروج.</p>`);
 }
 function rtCopy(){
@@ -1691,6 +1695,50 @@ function rtCopy(){
  else{rtCopyFb(txt);done()}
 }
 function rtCopyFb(txt){const t=document.createElement('textarea');t.value=txt;document.body.appendChild(t);t.select();try{document.execCommand('copy')}catch(e){}t.remove()}
+
+
+// ====== المسار العلاجي للقراءة (للمعلم) — 8 أسابيع، 10–15 دقيقة يوميًا ======
+const RT_ALL28=L.map(x=>x.c);
+function rtEnsureKid(){let k=kid();if(!k){k={id:'__rt',name:'تدريب',done:[],nums:[],stars:0,sessions:0,hs:3,seen:[],plan:{order:[],perDay:1,mix:{sound:1,pic:1,word:1,form:1,har:1},qCount:4,days:0,weeks:0,review:1}};S.kids.push(k);S.cur=k.id;save()}return k}
+function rtSteps(steps,lessons){rtEnsureKid();SS={lessons:lessons||[],nn:[],steps:steps,i:0,stars:0,k:kid(),explore:true};next()}
+function rtLetL(c){rtSteps([{t:'intro',c},{t:'learn',c},{t:'blend',c},{t:'quiz',c,n:4}],[c])}
+function rtHarL(c){rtSteps([{t:'harteach',c},{t:'harquiz',c}],[c])}
+function rtMaddL(c){rtSteps([{t:'madd',c,mi:0},{t:'madd',c,mi:1},{t:'madd',c,mi:2},{t:'maddchant',c},{t:'maddynt',c},{t:'maddyn',c},{t:'maddquiz',c}],RT_ALL28)}
+function rtMaddYN(){rtSteps([{t:'maddyn'},{t:'maddyn'},{t:'maddyn'}],RT_ALL28)}
+function rtSukoon(){rtSteps([{t:'sukoon'}],RT_ALL28)}
+function rtWords(){rtSteps([{t:'word'},{t:'word'},{t:'word'}],RT_ALL28)}
+function rtSents(){rtSteps([{t:'sent'},{t:'sent'}],RT_ALL28)}
+function rtGame(f){rtEnsureKid();f()}
+const RT_GRID=f=>RT_ALL28.map(c=>`<span class="d" style="cursor:pointer" onclick="${f}('${c}')">${c}</span>`).join('');
+const RT_TRACK=[
+ {w:'الأسبوع 1',t:'الحروف وأصواتها',g:'يتعرّف التلميذ على شكل الحرف وصوته وكلمة من بيئته تبدأ به.',d:'درس حرف أو حرفين من اللوحة، ثم جولة من لعبة «الحرف الناقص».',f:'سجّل الحروف التي يخلط بينها التلميذ وعُد إليها في اليوم التالي.',
+  acts:`<div class="small noprint">درس حرف — اختر الحرف:</div><div class="map noprint">${RT_GRID('rtLetL')}</div><button class="btn alt noprint" onclick="rtGame(missingLetterGame)">🧩 لعبة الحرف الناقص</button>`},
+ {w:'الأسبوع 2',t:'المقاطع القصيرة: الحرف مع الحركات',g:'يلفظ الحرف مع الفتحة والضمة والكسرة ويميّز بينها سمعًا.',d:'مقاطع حرفين من اللوحة، مع إعادة المقاطع المتعثّرة حتى تثبت.',f:'سجّل الحركة الأصعب على التلميذ (فتحة / ضمة / كسرة) وركّز عليها.',
+  acts:`<div class="small noprint">مقاطع حرف — اختر الحرف:</div><div class="map noprint">${RT_GRID('rtHarL')}</div>`},
+ {w:'الأسبوع 3',t:'المد بالألف والواو والياء',g:'يميّز المقطع الطويل ويقرأه: بَا، بُو، بِي.',d:'درس مدود حرف واحد على الأقل من اللوحة، ثم لعبة «هل في هذه الكلمة مد؟».',f:'سجّل أي مادّة ما زالت غير ثابتة (الألف / الواو / الياء).',
+  acts:`<div class="small noprint">درس مدود — اختر الحرف:</div><div class="map noprint">${RT_GRID('rtMaddL')}</div><button class="btn alt noprint" onclick="rtMaddYN()">❓ لعبة: هل في هذه الكلمة مد؟</button>`},
+ {w:'الأسبوع 4',t:'السكون',g:'يوقف الصوت عند الحرف الساكن ويقرأ كلمات فيها سكون.',d:'درس السكون، ثم قراءة كلمات مقطعًا مقطعًا.',f:'سجّل الكلمات التي أسقط فيها التلميذ الحرف الساكن أو أضاف حركة زائدة.',
+  acts:`<button class="btn alt noprint" onclick="rtSukoon()">🛑 درس السكون</button><button class="btn alt noprint" onclick="rtWords()">🔤 نقرأ كلمة مقطعًا مقطعًا</button>`},
+ {w:'الأسبوع 5',t:'كلمات من مقطعين',g:'يركّب مقطعين متتاليين ويقرأ الكلمة كاملة دون مساعدة.',d:'قراءة كلمات مقطعًا مقطعًا، ثم لعبة «ركّب واقرأ».',f:'سجّل عدد الكلمات التي قرأها دون تفكيك في المحاولة الأولى.',
+  acts:`<button class="btn alt noprint" onclick="rtWords()">🔤 نقرأ كلمة مقطعًا مقطعًا</button><button class="btn alt noprint" onclick="rtGame(assembleGame)">🧩 لعبة ركّب واقرأ</button>`},
+ {w:'الأسبوع 6',t:'كلمات أطول وطلاقة',g:'يقرأ كلمات من ثلاثة مقاطع دون توقف طويل بين المقاطع.',d:'قراءة كلمات مقطعًا مقطعًا، ثم لعبة «اقرأ واختر».',f:'سجّل الزمن التقريبي لقراءة خمس كلمات، ولاحظ تحسّنه عبر الأسبوع.',
+  acts:`<button class="btn alt noprint" onclick="rtWords()">🔤 نقرأ كلمة مقطعًا مقطعًا</button><button class="btn alt noprint" onclick="rtGame(readChooseGame)">🎧 لعبة اقرأ واختر</button>`},
+ {w:'الأسبوع 7',t:'جمل قصيرة بالحركات',g:'يقرأ جملة من كلمتين إلى أربع كلمات بصوت عالٍ وبثقة.',d:'قراءة جملتين أو ثلاث، ثم «اقرأ واختر» للتثبيت.',f:'سجّل الكلمات التي تعثّر فيها داخل الجملة، وأعدها مفردة في اليوم التالي.',
+  acts:`<button class="btn alt noprint" onclick="rtSents()">📖 نقرأ جملًا قصيرة</button><button class="btn alt noprint" onclick="rtGame(readChooseGame)">🎧 لعبة اقرأ واختر</button>`},
+ {w:'الأسبوع 8',t:'نص قصير وإعادة الفحص',g:'يقرأ نصًا قصيرًا متصلًا، ثم يقيس تقدّمه مقارنة ببداية المسار.',d:'قراءة جمل، ثم قراءة متكررة لنص «الأرنب»، وفي نهاية الأسبوع أعد فحص القراءة وقارن النتيجة بالأولى.',f:'قارن نتيجة الفحص الجديدة بالأولى: الدقة، الزمن، والكلمات المتعثّرة.',
+  acts:`<button class="btn alt noprint" onclick="rtSents()">📖 نقرأ جملًا قصيرة</button><button class="btn alt noprint" onclick="rtHome()">🧑‍🏫 إعادة فحص القراءة</button>`}
+];
+function rtTrack(){
+ rtShow(`<div class="top noprint"><button class="sp" onclick="rtHome()">›</button><h3>المسار العلاجي للقراءة 🛟</h3><span></span></div>
+ <div class="say">مسار تدخّل فردي للتلميذ الذي لا يقرأ بعد: 8 أسابيع، 10–15 دقيقة في اليوم. يُبدأ من نتيجة فحص القراءة أو من فحص البداية، ويُلتزم بترتيب الأسابيع. الأنشطة تُفتح داخل التطبيق ولا تُسجَّل في تقدّم أي تلميذ.</div>
+ ${RT_TRACK.map(u=>`<div class="card"><h3 style="margin:4px 0">${u.w}: ${u.t}</h3>
+  <p style="margin:6px 0"><b>الهدف:</b> ${u.g}</p>
+  <p style="margin:6px 0"><b>يوميًا (10–15 دقيقة):</b> ${u.d}</p>
+  <p class="small" style="margin:6px 0"><b>بطاقة متابعة:</b> ${u.f}</p>
+  ${u.acts}</div>`).join('')}
+ <button class="btn alt noprint" onclick="window.print()">🖨 اطبع المسار</button>
+ <p class="small">يُنصح بطباعة المسار ومتابعته في بطاقة خاصة بكل تلميذ. لا تُحفظ بيانات الفحص في التطبيق.</p>`);
+}
 
 </script>
 <script src="2-lab.js"></script><script src="2-hebrew.js"></script><script src="2-nums.js"></script><script src="3-english.js"></script>
