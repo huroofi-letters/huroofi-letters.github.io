@@ -1697,7 +1697,7 @@ function rtCopy(){
 function rtCopyFb(txt){const t=document.createElement('textarea');t.value=txt;document.body.appendChild(t);t.select();try{document.execCommand('copy')}catch(e){}t.remove()}
 
 
-// ====== المسار العلاجي للقراءة (للمعلم) — 8 أسابيع، 10–15 دقيقة يوميًا ======
+// ====== المسار العلاجي للقراءة (للمعلم) — 8 أسابيع، من 10 إلى 15 دقيقة يوميًا ======
 const RT_ALL28=L.map(x=>x.c);
 function rtEnsureKid(){let k=kid();if(!k){k={id:'__rt',name:'تدريب',done:[],nums:[],stars:0,sessions:0,hs:3,seen:[],plan:{order:[],perDay:1,mix:{sound:1,pic:1,word:1,form:1,har:1},qCount:4,days:0,weeks:0,review:1}};S.kids.push(k);S.cur=k.id;save()}return k}
 function rtSteps(steps,lessons){rtEnsureKid();SS={lessons:lessons||[],nn:[],steps:steps,i:0,stars:0,k:kid(),explore:true};next()}
@@ -1730,10 +1730,10 @@ const RT_TRACK=[
 ];
 function rtTrack(){
  rtShow(`<div class="top noprint"><button class="sp" onclick="rtHome()">›</button><h3>المسار العلاجي للقراءة 🛟</h3><span></span></div>
- <div class="say">مسار تدخّل فردي للتلميذ الذي لا يقرأ بعد: 8 أسابيع، 10–15 دقيقة في اليوم. يُبدأ من نتيجة فحص القراءة أو من فحص البداية، ويُلتزم بترتيب الأسابيع. الأنشطة تُفتح داخل التطبيق ولا تُسجَّل في تقدّم أي تلميذ.</div>
+ <div class="say">مسار تدخّل فردي للتلميذ الذي لا يقرأ بعد: 8 أسابيع، من 10 إلى 15 دقيقة في اليوم. يُبدأ من نتيجة فحص القراءة أو من فحص البداية، ويُلتزم بترتيب الأسابيع. الأنشطة تُفتح داخل التطبيق ولا تُسجَّل في تقدّم أي تلميذ.</div>
  ${RT_TRACK.map(u=>`<div class="card"><h3 style="margin:4px 0">${u.w}: ${u.t}</h3>
   <p style="margin:6px 0"><b>الهدف:</b> ${u.g}</p>
-  <p style="margin:6px 0"><b>يوميًا (10–15 دقيقة):</b> ${u.d}</p>
+  <p style="margin:6px 0"><b>يوميًا (من 10 إلى 15 دقيقة):</b> ${u.d}</p>
   <p class="small" style="margin:6px 0"><b>بطاقة متابعة:</b> ${u.f}</p>
   ${u.acts}</div>`).join('')}
  <button class="btn alt noprint" onclick="window.print()">🖨 اطبع المسار</button>
