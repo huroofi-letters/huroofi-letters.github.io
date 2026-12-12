@@ -1706,7 +1706,7 @@ function rtHarL(c){rtSteps([{t:'harteach',c},{t:'harquiz',c}],[c])}
 function rtMaddL(c){rtSteps([{t:'madd',c,mi:0},{t:'madd',c,mi:1},{t:'madd',c,mi:2},{t:'maddchant',c},{t:'maddynt',c},{t:'maddyn',c},{t:'maddquiz',c}],RT_ALL28)}
 function rtMaddYN(){rtSteps([{t:'maddyn'},{t:'maddyn'},{t:'maddyn'}],RT_ALL28)}
 function rtSukoon(){rtSteps([{t:'sukoon'}],RT_ALL28)}
-function rtWords(){rtSteps([{t:'word'},{t:'word'},{t:'word'}],RT_ALL28)}
+function rtDrill(){rtSteps([{t:'word'},{t:'word'},{t:'word'}],RT_ALL28)}
 function rtSents(){rtSteps([{t:'sent'},{t:'sent'}],RT_ALL28)}
 function rtGame(f){rtEnsureKid();f()}
 const RT_GRID=f=>RT_ALL28.map(c=>`<span class="d" style="cursor:pointer" onclick="${f}('${c}')">${c}</span>`).join('');
@@ -1718,11 +1718,11 @@ const RT_TRACK=[
  {w:'الأسبوع 3',t:'المد بالألف والواو والياء',g:'يميّز المقطع الطويل ويقرأه: بَا، بُو، بِي.',d:'درس مدود حرف واحد على الأقل من اللوحة، ثم لعبة «هل في هذه الكلمة مد؟».',f:'سجّل أي مادّة ما زالت غير ثابتة (الألف / الواو / الياء).',
   acts:`<div class="small noprint">درس مدود — اختر الحرف:</div><div class="map noprint">${RT_GRID('rtMaddL')}</div><button class="btn alt noprint" onclick="rtMaddYN()">❓ لعبة: هل في هذه الكلمة مد؟</button>`},
  {w:'الأسبوع 4',t:'السكون',g:'يوقف الصوت عند الحرف الساكن ويقرأ كلمات فيها سكون.',d:'درس السكون، ثم قراءة كلمات مقطعًا مقطعًا.',f:'سجّل الكلمات التي أسقط فيها التلميذ الحرف الساكن أو أضاف حركة زائدة.',
-  acts:`<button class="btn alt noprint" onclick="rtSukoon()">🛑 درس السكون</button><button class="btn alt noprint" onclick="rtWords()">🔤 نقرأ كلمة مقطعًا مقطعًا</button>`},
+  acts:`<button class="btn alt noprint" onclick="rtSukoon()">🛑 درس السكون</button><button class="btn alt noprint" onclick="rtDrill()">🔤 نقرأ كلمة مقطعًا مقطعًا</button>`},
  {w:'الأسبوع 5',t:'كلمات من مقطعين',g:'يركّب مقطعين متتاليين ويقرأ الكلمة كاملة دون مساعدة.',d:'قراءة كلمات مقطعًا مقطعًا، ثم لعبة «ركّب واقرأ».',f:'سجّل عدد الكلمات التي قرأها دون تفكيك في المحاولة الأولى.',
-  acts:`<button class="btn alt noprint" onclick="rtWords()">🔤 نقرأ كلمة مقطعًا مقطعًا</button><button class="btn alt noprint" onclick="rtGame(assembleGame)">🧩 لعبة ركّب واقرأ</button>`},
+  acts:`<button class="btn alt noprint" onclick="rtDrill()">🔤 نقرأ كلمة مقطعًا مقطعًا</button><button class="btn alt noprint" onclick="rtGame(assembleGame)">🧩 لعبة ركّب واقرأ</button>`},
  {w:'الأسبوع 6',t:'كلمات أطول وطلاقة',g:'يقرأ كلمات من ثلاثة مقاطع دون توقف طويل بين المقاطع.',d:'قراءة كلمات مقطعًا مقطعًا، ثم لعبة «اقرأ واختر».',f:'سجّل الزمن التقريبي لقراءة خمس كلمات، ولاحظ تحسّنه عبر الأسبوع.',
-  acts:`<button class="btn alt noprint" onclick="rtWords()">🔤 نقرأ كلمة مقطعًا مقطعًا</button><button class="btn alt noprint" onclick="rtGame(readChooseGame)">🎧 لعبة اقرأ واختر</button>`},
+  acts:`<button class="btn alt noprint" onclick="rtDrill()">🔤 نقرأ كلمة مقطعًا مقطعًا</button><button class="btn alt noprint" onclick="rtGame(readChooseGame)">🎧 لعبة اقرأ واختر</button>`},
  {w:'الأسبوع 7',t:'جمل قصيرة بالحركات',g:'يقرأ جملة من كلمتين إلى أربع كلمات بصوت عالٍ وبثقة.',d:'قراءة جملتين أو ثلاث، ثم «اقرأ واختر» للتثبيت.',f:'سجّل الكلمات التي تعثّر فيها داخل الجملة، وأعدها مفردة في اليوم التالي.',
   acts:`<button class="btn alt noprint" onclick="rtSents()">📖 نقرأ جملًا قصيرة</button><button class="btn alt noprint" onclick="rtGame(readChooseGame)">🎧 لعبة اقرأ واختر</button>`},
  {w:'الأسبوع 8',t:'نص قصير وإعادة الفحص',g:'يقرأ نصًا قصيرًا متصلًا، ثم يقيس تقدّمه مقارنة ببداية المسار.',d:'قراءة جمل، ثم قراءة متكررة لنص «الأرنب»، وفي نهاية الأسبوع أعد فحص القراءة وقارن النتيجة بالأولى.',f:'قارن نتيجة الفحص الجديدة بالأولى: الدقة، الزمن، والكلمات المتعثّرة.',
