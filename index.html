@@ -181,7 +181,7 @@ const kid=()=>S.kids.find(k=>k.id===S.cur);
 const curH=()=>{const k=kid();return HAR.slice(0,(k&&k.hs)||1)};
 const $=s=>document.querySelector(s);
 const app=$('#app');
-const show=h=>{if(window.repeatEnd)clearTimeout(window.repeatEnd);if(typeof repeatTimer!=='undefined'&&repeatTimer)clearTimeout(repeatTimer);document.getElementById('repeatCue')?.remove();if(window._bg){window._bg.stop();window._bg=null}app.innerHTML=h.replace(/ا([َُ])/g,'أ$1').replace(/اِ/g,'إِ');window.scrollTo(0,0)};
+const show=h=>{document.body.classList.remove('rtmode');if(window.repeatEnd)clearTimeout(window.repeatEnd);if(typeof repeatTimer!=='undefined'&&repeatTimer)clearTimeout(repeatTimer);document.getElementById('repeatCue')?.remove();if(window._bg){window._bg.stop();window._bg=null}app.innerHTML=h.replace(/ا([َُ])/g,'أ$1').replace(/اِ/g,'إِ');window.scrollTo(0,0)};
 const sh=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
 const pick=(a,n)=>sh(a).slice(0,n);
 
@@ -1501,7 +1501,7 @@ function gateScreen(msg,withCode,cfg){
 })();
 
 // ====== فحص القراءة: الصف الثاني (للمعلم) ======
-document.head.insertAdjacentHTML('beforeend','<style>.rtw{background:#fff;border:3px solid #e2e8f0;border-radius:14px;padding:14px 6px;font-size:23px;font-weight:700;text-align:center;cursor:pointer;user-select:none}.rtw.err{border-color:#ef4444;background:#fee2e2;text-decoration:line-through}.rtg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}.rtw2{cursor:pointer;padding:2px 4px;border-radius:8px}.rtw2.err{background:#fecaca;text-decoration:line-through}.rtpass{font-size:25px;line-height:2.2;font-weight:600;text-align:right}.vchip{display:inline-block;border-radius:999px;padding:4px 14px;font-weight:700;color:#fff}.vok{background:#16a34a}.vmid{background:#f59e0b}.vbad{background:#dc2626}@media print{.top,.noprint{display:none!important}}</style>');
+document.head.insertAdjacentHTML('beforeend','<style>.rtw{background:#fff;border:3px solid #e2e8f0;border-radius:14px;padding:14px 6px;font-size:23px;font-weight:700;text-align:center;cursor:pointer;user-select:none}.rtw.err{border-color:#ef4444;background:#fee2e2;text-decoration:line-through}.rtg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}.rtw2{cursor:pointer;padding:2px 4px;border-radius:8px}.rtw2.err{background:#fecaca;text-decoration:line-through}.rtpass{font-size:25px;line-height:2.2;font-weight:600;text-align:right}.vchip{display:inline-block;border-radius:999px;padding:4px 14px;font-weight:700;color:#fff}.vok{background:#16a34a}.vmid{background:#f59e0b}.vbad{background:#dc2626}@media print{body.rtmode *{visibility:visible}body.rtmode .top,body.rtmode .noprint,body.rtmode .bgdec,body.rtmode #musbtn{display:none!important}}</style>');
 const RTSETS=[
  {n:'المجموعة 1',w:['مُقْتَرِب','مُهَنْدِس','مُظْهِر','اِنْتَظَرَ','مُسْتَطِيل','الْوَرْدَة','الْمَدَارِس','الْأَرْبِعَاء','اِسْتِحْمَام','الْمُتَحَرِّكَة','اِجْتِمَاعَات','خَوْف','فَأْر','غَسِيل','نَظِير','رَئِيس','سُكَّر','ضَعِيف','مُكَعَّب','قَفَزَ']},
  {n:'المجموعة 2',w:['حَرَاشِف','اِسْتِهْلَاك','اِسْتِحَالَات','الْمُسْتَخْدَم','الْمُتَفَرِّغَة','وَتِير','قَاحِل','اِنْتَظَمَ','الْوِسَادَة','يَقْتَحِم','زَعْفَرَان','تَصْلِيح','ظَنُون','تَطْعِيم','سَبِيل','يَائِس','فَخْم','زَئِير','حِنَاء','مُمَيِّز']}];
@@ -1510,7 +1510,7 @@ const RTCRIT={
  a:{n:'المعيار أ',acc:[[17,20,'سليم'],[10,16,'غير سليم'],[0,9,'غير سليم، يدل على صعوبة كبيرة']],time:143,tl:'سليم: حتى 143 ثانية (2:23 دقيقة)؛ غير سليم: 144 ثانية فما فوق'},
  b:{n:'المعيار ب',acc:[[16,20,'سليم'],[9,15,'غير سليم'],[0,8,'غير سليم، يدل على صعوبة كبيرة']],time:144,tl:'سليم: حتى 144 ثانية (2:24 دقيقة)؛ غير سليم: 145 ثانية فما فوق'}};
 let RT=null;
-const rtShow=h=>{show('');if(RT&&RT.iv){clearInterval(RT.iv);RT.iv=null;RT.on=false}app.innerHTML=h;window.scrollTo(0,0)};
+const rtShow=h=>{show('');document.body.classList.add('rtmode');if(RT&&RT.iv){clearInterval(RT.iv);RT.iv=null;RT.on=false}app.innerHTML=h;window.scrollTo(0,0)};
 const rtTime=()=>{const s=RT?RT.secs:0;return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 const rtEsc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 const RTGATE='e0bc60c82713f64ef8a57c0c40d02ce24fd0141d5cc3086259c19b1e62a62bea';
@@ -1728,6 +1728,19 @@ const RT_TRACK=[
  {w:'الأسبوع 8',t:'نص قصير وإعادة الفحص',g:'يقرأ نصًا قصيرًا متصلًا، ثم يقيس تقدّمه مقارنة ببداية المسار.',d:'قراءة جمل، ثم قراءة متكررة لنص «الأرنب»، وفي نهاية الأسبوع أعد فحص القراءة وقارن النتيجة بالأولى.',f:'قارن نتيجة الفحص الجديدة بالأولى: الدقة، الزمن، والكلمات المتعثّرة.',
   acts:`<button class="btn alt noprint" onclick="rtSents()">📖 نقرأ جملًا قصيرة</button><button class="btn alt noprint" onclick="rtHome()">🧑‍🏫 إعادة فحص القراءة</button>`}
 ];
+function rtCard(){
+ const nm=(RT&&RT.name)?RT.name:'';
+ rtShow(`<div class="top noprint"><button class="sp" onclick="rtTrack()">›</button><h3>بطاقة متابعة التلميذ 🗂</h3><span></span></div>
+ <div class="say">تُطبع لكل تلميذ في المسار العلاجي. تُعبّأ الخانات يدويًا بعد كل أسبوع: ما أتقنه، وما يحتاج إعادة، وملاحظة قصيرة. لا تُحفظ البيانات في التطبيق.</div>
+ <div class="card"><div class="small noprint">اسم التلميذ (اختياري)</div><input type="text" id="rtcname" value="${rtEsc(nm)}" placeholder="يُكتب على البطاقة فقط" style="margin:8px 0" oninput="document.getElementById('rtcshow').textContent=this.value">
+ <p style="margin:6px 0"><b>التلميذ:</b> <span id="rtcshow">${rtEsc(nm)}</span> &nbsp; <b>المسار:</b> المسار العلاجي للقراءة — 8 أسابيع &nbsp; <b>المدة اليومية:</b> من 10 إلى 15 دقيقة</p></div>
+ <div class="card"><table style="width:100%;border-collapse:collapse;font-size:15px">
+  <tr><th style="border:1px solid #cbd5e1;padding:8px;background:#f1f5f9">الأسبوع</th><th style="border:1px solid #cbd5e1;padding:8px;background:#f1f5f9">الموضوع</th><th style="border:1px solid #cbd5e1;padding:8px;background:#f1f5f9">التاريخ</th><th style="border:1px solid #cbd5e1;padding:8px;background:#f1f5f9">ما أتقنه</th><th style="border:1px solid #cbd5e1;padding:8px;background:#f1f5f9">ما يحتاج إعادة</th></tr>
+  ${RT_TRACK.map((u,i)=>`<tr><td style="border:1px solid #cbd5e1;padding:8px;text-align:center">${i+1}</td><td style="border:1px solid #cbd5e1;padding:8px">${u.t}</td><td style="border:1px solid #cbd5e1;padding:8px">&nbsp;</td><td style="border:1px solid #cbd5e1;padding:8px">&nbsp;</td><td style="border:1px solid #cbd5e1;padding:8px">&nbsp;</td></tr>`).join('')}
+ </table></div>
+ <div class="card"><div class="small">ملاحظات عامة</div><div style="border:1px solid #cbd5e1;border-radius:10px;min-height:70px;margin-top:6px">&nbsp;</div></div>
+ <div class="row noprint"><button class="btn" style="margin:0" onclick="window.print()">🖨 طباعة البطاقة</button><button class="btn alt" style="margin:0" onclick="rtTrack()">رجوع للمسار</button></div>`);
+}
 function rtTrack(){
  rtShow(`<div class="top noprint"><button class="sp" onclick="rtHome()">›</button><h3>المسار العلاجي للقراءة 🛟</h3><span></span></div>
  <div class="say">مسار تدخّل فردي للتلميذ الذي لا يقرأ بعد: 8 أسابيع، من 10 إلى 15 دقيقة في اليوم. يُبدأ من نتيجة فحص القراءة أو من فحص البداية، ويُلتزم بترتيب الأسابيع. الأنشطة تُفتح داخل التطبيق ولا تُسجَّل في تقدّم أي تلميذ.</div>
@@ -1736,6 +1749,7 @@ function rtTrack(){
   <p style="margin:6px 0"><b>يوميًا (من 10 إلى 15 دقيقة):</b> ${u.d}</p>
   <p class="small" style="margin:6px 0"><b>بطاقة متابعة:</b> ${u.f}</p>
   ${u.acts}</div>`).join('')}
+ <button class="btn noprint" style="background:linear-gradient(135deg,#0ea5e9,#0369a1);box-shadow:0 5px 0 #075985" onclick="rtCard()">🗂 بطاقة متابعة التلميذ الأسبوعية</button>
  <button class="btn alt noprint" onclick="window.print()">🖨 اطبع المسار</button>
  <p class="small">يُنصح بطباعة المسار ومتابعته في بطاقة خاصة بكل تلميذ. لا تُحفظ بيانات الفحص في التطبيق.</p>`);
 }
