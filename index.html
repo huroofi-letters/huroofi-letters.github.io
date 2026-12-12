@@ -1732,8 +1732,8 @@ function rtCard(){
  const nm=(RT&&RT.name)?RT.name:'';
  rtShow(`<div class="top noprint"><button class="sp" onclick="rtTrack()">›</button><h3>بطاقة متابعة التلميذ 🗂</h3><span></span></div>
  <div class="say">تُطبع لكل تلميذ في المسار العلاجي. تُعبّأ الخانات يدويًا بعد كل أسبوع: ما أتقنه، وما يحتاج إعادة، وملاحظة قصيرة. لا تُحفظ البيانات في التطبيق.</div>
- <div class="card"><div class="small noprint">اسم التلميذ (اختياري)</div><input type="text" id="rtcname" value="${rtEsc(nm)}" placeholder="يُكتب على البطاقة فقط" style="margin:8px 0" oninput="document.getElementById('rtcshow').textContent=this.value">
- <p style="margin:6px 0"><b>التلميذ:</b> <span id="rtcshow">${rtEsc(nm)}</span> &nbsp; <b>المسار:</b> المسار العلاجي للقراءة — 8 أسابيع &nbsp; <b>المدة اليومية:</b> من 10 إلى 15 دقيقة</p></div>
+ <div class="card noprint"><div class="small noprint">اسم التلميذ (اختياري)</div><input type="text" id="rtcname" value="${rtEsc(nm)}" placeholder="يُكتب على البطاقة فقط" style="margin:8px 0" oninput="document.getElementById('rtcshow').textContent=this.value"></div>
+ <div class="card"><p style="margin:6px 0"><b>التلميذ:</b> <span id="rtcshow">${rtEsc(nm)}</span> &nbsp; <b>المسار:</b> المسار العلاجي للقراءة — 8 أسابيع &nbsp; <b>المدة اليومية:</b> من 10 إلى 15 دقيقة</p></div>
  <div class="card"><table style="width:100%;border-collapse:collapse;font-size:15px">
   <tr><th style="border:1px solid #cbd5e1;padding:8px;background:#f1f5f9">الأسبوع</th><th style="border:1px solid #cbd5e1;padding:8px;background:#f1f5f9">الموضوع</th><th style="border:1px solid #cbd5e1;padding:8px;background:#f1f5f9">التاريخ</th><th style="border:1px solid #cbd5e1;padding:8px;background:#f1f5f9">ما أتقنه</th><th style="border:1px solid #cbd5e1;padding:8px;background:#f1f5f9">ما يحتاج إعادة</th></tr>
   ${RT_TRACK.map((u,i)=>`<tr><td style="border:1px solid #cbd5e1;padding:8px;text-align:center">${i+1}</td><td style="border:1px solid #cbd5e1;padding:8px">${u.t}</td><td style="border:1px solid #cbd5e1;padding:8px">&nbsp;</td><td style="border:1px solid #cbd5e1;padding:8px">&nbsp;</td><td style="border:1px solid #cbd5e1;padding:8px">&nbsp;</td></tr>`).join('')}
