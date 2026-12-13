@@ -866,6 +866,88 @@ function mlBlank(w){const cl=mlClusters(w);const i=Math.floor(Math.random()*cl.l
  if(pre&&!ML_NOFWD.includes(pre.replace(/[ًٌٍَُِّْـ]/g,'').slice(-1)))pre+='ـ';if(post&&!ML_NOFWD.includes(miss))post='ـ'+post
  return{pre,post,miss}}
 let ML=null;
+// ====== لعبة عائلتي: نتهجّى كلمات العائلة حرفًا حرفًا ثم نقرؤها (على مبدأ فيديو مرجعي أرسله المعلم) ======
+const FAM=[
+ ['الأب','👨',[['الْ','الْ'],['أَ','اَ'],['بْ','بْ']]],
+ ['الأم','👩',[['الْ','الْ'],['أُ','اُ'],['مْ','مْ']]],
+ ['الأخ','👦',[['الْ','الْ'],['أَ','اَ'],['خْ','خْ']]],
+ ['الأخت','👧',[['الْ','الْ'],['أَ','اَ'],['خْ','خْ'],['تْ','تْ']]],
+ ['الجد','🧓',[['الْ','الْ'],['جَ','جَ'],['دْ','دْ']]],
+ ['الجدة','👵',[['الْ','الْ'],['جَ','جَ'],['دَّ','دَّ'],['ةْ','ةْ']]]
+];
+let FAMG=null;
+function famGame(){
+ rtEnsureKid();
+ FAMG={rounds:sh(FAM.slice()),i:0,score:0};
+ say(['يلا نتعلّم كلمات العائلة!']);
+ setTimeout(famRound,1300);
+}
+function famRound(){
+ const w=FAMG.rounds[FAMG.i];window.__fam=w;
+ const chips=w[2].map((p,i)=>`<span class="sylc" id="famb${i}" style="opacity:.2;transition:opacity .3s">${p[0]}</span>`).join('');
+ show(`<div class="top"><button class="sp" onclick="games()">›</button><h3>عائلتي 👨‍👩‍👧</h3><div class="stars">⭐ <span>${FAMG.score}</span></div></div>
+ <div class="say">شاهد واسمع كيف نتهجّى الكلمة <button class="sp" onclick="famTour()">🔊</button></div>
+ <div class="card" style="text-align:center"><div style="font-size:56px">${w[1]}</div>
+ <div id="famWord" style="font-size:54px;font-weight:800;margin:8px 0;opacity:.25;transition:opacity .3s">${w[0]}</div>
+ <div style="margin:10px 0">${chips}</div></div>
+ <p class="sub" id="famfb">&nbsp;</p>
+ <div id="famGo" style="text-align:center"></div>`);
+ famTour();
+}
+function famTour(){
+ const w=window.__fam;if(!w)return;
+ let i=0;
+ const step=()=>{
+  if(i>=w[2].length){
+   const fw=document.getElementById('famWord');if(fw)fw.style.opacity='1';
+   say([w[0],w[0]]);
+   const g=document.getElementById('famGo');
+   if(g)g.innerHTML=`<button class="btn" onclick="famSpell()">✍️ هجِّيها بنفسك</button>`;
+   return}
+  const el=document.getElementById('famb'+i);
+  if(el){el.style.opacity='1';el.classList.add('hl');setTimeout(()=>el.classList.remove('hl'),900)}
+  say(window.__fam[2][i][1]);
+  i++;setTimeout(step,1100)};
+ step();
+}
+function famSpell(){
+ const w=window.__fam;
+ const order=sh(w[2].map((p,i)=>i));
+ window.__famNeed=0;
+ const chips=order.map(pi=>`<button class="sylc" id="fams${pi}" style="border-width:3px" onclick="famTap(${pi})">${w[2][pi][0]}</button>`).join('');
+ show(`<div class="top"><button class="sp" onclick="games()">›</button><h3>عائلتي 👨‍👩‍👧</h3><div class="stars">⭐ <span>${FAMG.score}</span></div></div>
+ <div class="say">اضغط الحروف بالترتيب واهجَ الكلمة <button class="sp" onclick="say('اضغط الحروف بالترتيب واهجَ الكلمة')">🔊</button></div>
+ <div class="card" style="text-align:center"><div style="font-size:56px">${w[1]}</div>
+ <div style="margin:10px 0" id="famSlots">${w[2].map((p,i)=>`<span class="sylc" id="famsl${i}" style="opacity:.25">${p[0]}</span>`).join('')}</div>
+ <div style="margin:10px 0">${chips}</div></div>
+ <p class="sub" id="famfb">&nbsp;</p>`);
+ setTimeout(()=>say('اضغط الحروف بالترتيب واهجَ الكلمة'),300);
+}
+function famTap(pi){
+ const w=window.__fam,need=window.__famNeed;
+ const fb=document.getElementById('famfb');
+ if(pi!==need){bad();if(fb)fb.textContent='حاول مرة أخرى!';say('حاول مرة أخرى');return}
+ say(w[2][pi][1]);
+ const src=document.getElementById('fams'+pi);if(src){src.disabled=true;src.classList.add('hl')}
+ const slot=document.getElementById('famsl'+pi);if(slot)slot.style.opacity='1';
+ window.__famNeed++;
+ if(window.__famNeed>=w[2].length){
+  good();confetti();FAMG.score++;const k=kid();if(k){k.stars++;save()}
+  if(fb)fb.textContent='أحسنت! '+w[0];
+  setTimeout(()=>say([...w[2].map(p=>p[1]),w[0],w[0]]),400);
+  setTimeout(famNext,2600);
+ }
+}
+function famNext(){
+ FAMG.i++;
+ if(FAMG.i<FAMG.rounds.length){famRound();return}
+ show(`<div class="spacer"></div><div class="mascot">🏆</div><h2 style="text-align:center">برافو!</h2>
+ <p class="sub">هجّيتَ وقرأتَ ⭐ ${FAMG.score} من كلمات العائلة</p>
+ <div class="spacer"></div>
+ <button class="btn" onclick="famGame()">العب مرة تانية</button>
+ <button class="btn alt" onclick="games()">ارجع للألعاب</button>`);
+ say(['برافو عليك!']);
+}
 function missingLetterGame(){ML={rounds:sh(ML_WORDS.slice()).slice(0,6),i:0,score:0};mlSay(['يلا نلعب لعبة الحرف الناقص!']);setTimeout(mlRound,1400)}
 function mlRound(){const k=kid();const st=ML;const w=st.rounds[st.i];const b=mlBlank(w[0]);
  const opts=sh([b.miss,ML_CONF[b.miss]||'م']);
@@ -1255,6 +1337,7 @@ function games(){
   <button class="opt" onclick="missingLetterGame()"><span class="e">🔤</span>لعبة الحرف الناقص — أي حرف ينقص الكلمة؟</button>
   <button class="opt" onclick="readChooseGame()"><span class="e">🗣️</span>لعبة اقرأ واختر — اسمع والتقط الكلمة</button>
   <button class="opt" onclick="assembleGame()"><span class="e">🧩</span>لعبة ركّب واقرأ — اسمع الأجزاء واصنع الكلمة</button>
+  <button class="opt" onclick="famGame()"><span class="e">👨‍👩‍👧</span>لعبة عائلتي — هجِّ الكلمة واقرأها</button>
   <button class="opt" onclick="videos()"><span class="e">🎬</span>فيديوهات حروفي — شاهد وتعلّم</button>
   <p class="sub">كل لعبة تتدرّب على ما تعلّمه ${k.name}. العبوا كما تشاءون!</p>`);
 }
