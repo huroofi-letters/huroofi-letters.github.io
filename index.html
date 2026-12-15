@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;600;700;800&family=Noto+Kufi+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
-<script defer src="1-huroofi-shop-recognition-stages.js"></script><script defer src="1-huroofi-grade1-reading-v2.js"></script><script defer src="2-huroofi-memory-practice.js"></script><script defer src="1-huroofi-picture-clues.js"></script><script defer src="1-huroofi-five-word-own-voice.js"></script><script type="application/json" defer src="1-3-huroofi-five-word-challenge.js"></script><style>button.opt[onclick="famGame()"]{display:none!important}
+<script defer src="1-huroofi-shop-recognition-stages.js"></script><script defer src="1-huroofi-grade1-reading-v2.js"></script><script defer src="2-huroofi-memory-practice.js"></script><script defer src="1-huroofi-picture-clues.js"></script><script defer src="1-huroofi-five-word-own-voice.js"></script><script type="application/json" defer src="1-3-huroofi-five-word-challenge.js"></script><style>/*famGame visible*/
 :root{--bg:#fff8ec;--ink:#2b3a55;--teal:#12a594;--teal2:#0d7f72;--orange:#ff8a3d;--yellow:#ffd25e;--pink:#ff7bac;--purple:#9b7ede;--card:#fff;--line:#f0e1c8}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:linear-gradient(180deg,#e8f6ff 0%,#fff8ec 38%,#ffeedd 100%);background-attachment:fixed;color:var(--ink);font-family:'Noto Kufi Arabic','Baloo Bhaijaan 2','Noto Sans Arabic','Geeza Pro',Tahoma,sans-serif;min-height:100vh;user-select:none}
@@ -850,6 +850,7 @@ function playLetterSong(c){const v=LSONG[c];if(!v)return;say([]);try{speechSynth
 let ML_AUD=null,mlA=null;
 fetch('1-ml-audio.json').then(r=>r.json()).then(j=>{ML_AUD=Object.assign(ML_AUD||{},j)}).catch(()=>{});
 fetch('1-rc-audio.json').then(r=>r.json()).then(j=>{ML_AUD=Object.assign(ML_AUD||{},j)}).catch(()=>{});
+fetch('1-1-fam-audio.json').then(r=>r.json()).then(j=>{const w=setInterval(()=>{if(Object.keys(AUD).length>500){Object.assign(AUD,j);clearInterval(w)}},300);setTimeout(()=>clearInterval(w),20000)}).catch(()=>{});
 const ML_WORDS=[['بَاب','🚪'],['بَيْت','🏠'],['بَطَّة','🦆'],['وَرْدَة','🌹'],['دُبّ','🐻'],['نَار','🔥'],['سَمَك','🐟'],['قَمَر','🌙'],['شَمْس','☀️'],['فَيْل','🐘'],['جَمَل','🐪'],['كِتَاب','📖'],['مَوْز','🍌'],['يَد','✋'],['كَلْب','🐶'],['بَحْر','🌊']];
 const ML_CONF={'ب':'ت','ت':'ب','ث':'ن','ن':'ي','ي':'ب','ج':'ح','ح':'خ','خ':'ج','د':'ذ','ذ':'د','ر':'ز','ز':'ر','س':'ش','ش':'س','ص':'ض','ض':'ص','ط':'ظ','ظ':'ط','ع':'غ','غ':'ع','ف':'ق','ق':'ف','ك':'ل','ل':'ك','م':'ن','و':'ر','ا':'ل','ه':'و','ة':'ت'};
 const ML_NOFWD='اأإآدذرزوةء';
@@ -873,7 +874,8 @@ const FAM=[
  ['الأخ','👦',[['الْ','الْ'],['أَ','اَ'],['خْ','خْ']]],
  ['الأخت','👧',[['الْ','الْ'],['أَ','اَ'],['خْ','خْ'],['تْ','تْ']]],
  ['الجد','🧓',[['الْ','الْ'],['جَ','جَ'],['دْ','دْ']]],
- ['الجدة','👵',[['الْ','الْ'],['جَ','جَ'],['دَّ','دَّ'],['ةْ','ةْ']]]
+ ['الإخوة','👬',[['الْ','الْ'],['إِ','اِ'],['خْ','خْ'],['وَةْ','وَةْ']]],
+ ['الجدة','👵',[['الْ','الْ'],['جَ','جَ'],['دَّةْ','دَّةْ']]]
 ];
 let FAMG=null;
 function famGame(){
