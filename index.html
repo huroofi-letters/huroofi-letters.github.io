@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;600;700;800&family=Noto+Kufi+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
-<script defer src="1-huroofi-shop-recognition-stages.js"></script><script defer src="1-huroofi-grade1-reading-v2.js"></script><script defer src="2-huroofi-memory-practice.js"></script><script defer src="1-huroofi-picture-clues.js"></script><script defer src="1-huroofi-five-word-own-voice.js"></script><script type="application/json" defer src="1-3-huroofi-five-word-challenge.js"></script><style>/*famGame visible*/
+<script defer src="1-huroofi-shop-recognition-stages.js"></script><script defer src="1-huroofi-grade1-reading-v2.js"></script><script defer src="2-huroofi-memory-practice.js"></script><script defer src="1-huroofi-picture-clues.js"></script><script defer src="1-huroofi-five-word-own-voice.js"></script><script type="application/json" defer src="1-3-huroofi-five-word-challenge.js"></script><script defer src="1-fam-icons.js"></script><style>/*famGame visible*/</style>.fam-pic svg{width:88px;height:88px}.fam-ic svg{width:26px;height:26px;vertical-align:-7px}h3 .fam-ic svg{width:22px;height:22px}
 :root{--bg:#fff8ec;--ink:#2b3a55;--teal:#12a594;--teal2:#0d7f72;--orange:#ff8a3d;--yellow:#ffd25e;--pink:#ff7bac;--purple:#9b7ede;--card:#fff;--line:#f0e1c8}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:linear-gradient(180deg,#e8f6ff 0%,#fff8ec 38%,#ffeedd 100%);background-attachment:fixed;color:var(--ink);font-family:'Noto Kufi Arabic','Baloo Bhaijaan 2','Noto Sans Arabic','Geeza Pro',Tahoma,sans-serif;min-height:100vh;user-select:none}
@@ -869,13 +869,13 @@ function mlBlank(w){const cl=mlClusters(w);const i=Math.floor(Math.random()*cl.l
 let ML=null;
 // ====== لعبة عائلتي: نتهجّى كلمات العائلة حرفًا حرفًا ثم نقرؤها (على مبدأ فيديو مرجعي أرسله المعلم) ======
 const FAM=[
- ['الأب','👨',[['الْ','الْ'],['أَ','اَ'],['بْ','بْ']]],
- ['الأم','👩',[['الْ','الْ'],['أُ','اُ'],['مْ','مْ']]],
- ['الأخ','👦',[['الْ','الْ'],['أَ','اَ'],['خْ','خْ']]],
- ['الأخت','👧',[['الْ','الْ'],['أَ','اَ'],['خْ','خْ'],['تْ','تْ']]],
- ['الجد','🧓',[['الْ','الْ'],['جَ','جَ'],['دْ','دْ']]],
- ['الإخوة','👬',[['الْ','الْ'],['إِ','اِ'],['خْ','خْ'],['وَةْ','وَةْ']]],
- ['الجدة','👵',[['الْ','الْ'],['جَ','جَ'],['دَّةْ','دَّةْ']]]
+ ['الأب','father',[['الْ','الْ'],['أَ','اَ'],['بْ','بْ']]],
+ ['الأم','mother',[['الْ','الْ'],['أُ','اُ'],['مْ','مْ']]],
+ ['الأخ','son',[['الْ','الْ'],['أَ','اَ'],['خْ','خْ']]],
+ ['الأخت','daughter',[['الْ','الْ'],['أَ','اَ'],['خْ','خْ'],['تْ','تْ']]],
+ ['الجد','grandfather',[['الْ','الْ'],['جَ','جَ'],['دْ','دْ']]],
+ ['الإخوة','sons',[['الْ','الْ'],['إِ','اِ'],['خْ','خْ'],['وَةْ','وَةْ']]],
+ ['الجدة','grandmother',[['الْ','الْ'],['جَ','جَ'],['دَّةْ','دَّةْ']]]
 ];
 let FAMG=null;
 function famGame(){
@@ -887,9 +887,9 @@ function famGame(){
 function famRound(){
  const w=FAMG.rounds[FAMG.i];window.__fam=w;
  const chips=w[2].map((p,i)=>`<span class="sylc" id="famb${i}" style="opacity:.2;transition:opacity .3s">${p[0]}</span>`).join('');
- show(`<div class="top"><button class="sp" onclick="games()">›</button><h3>عائلتي 👨‍👩‍👧</h3><div class="stars">⭐ <span>${FAMG.score}</span></div></div>
+ show(`<div class="top"><button class="sp" onclick="games()">›</button><h3>عائلتي ${FAMICON.family}</h3><div class="stars">⭐ <span>${FAMG.score}</span></div></div>
  <div class="say">شاهد واسمع كيف نتهجّى الكلمة <button class="sp" onclick="famTour()">🔊</button></div>
- <div class="card" style="text-align:center"><div style="font-size:56px">${w[1]}</div>
+ <div class="card" style="text-align:center"><div class="fam-pic">${FAMICON[w[1]]}</div>
  <div id="famWord" style="font-size:54px;font-weight:800;margin:8px 0;opacity:.25;transition:opacity .3s">${w[0]}</div>
  <div style="margin:10px 0">${chips}</div></div>
  <p class="sub" id="famfb">&nbsp;</p>
@@ -917,9 +917,9 @@ function famSpell(){
  const order=sh(w[2].map((p,i)=>i));
  window.__famNeed=0;
  const chips=order.map(pi=>`<button class="sylc" id="fams${pi}" style="border-width:3px" onclick="famTap(${pi})">${w[2][pi][0]}</button>`).join('');
- show(`<div class="top"><button class="sp" onclick="games()">›</button><h3>عائلتي 👨‍👩‍👧</h3><div class="stars">⭐ <span>${FAMG.score}</span></div></div>
- <div class="say">اضغط الحروف بالترتيب واهجَ الكلمة <button class="sp" onclick="say('اضغط الحروف بالترتيب واهجَ الكلمة')">🔊</button></div>
- <div class="card" style="text-align:center"><div style="font-size:56px">${w[1]}</div>
+ show(`<div class="top"><button class="sp" onclick="games()">›</button><h3>عائلتي ${FAMICON.family}</h3><div class="stars">⭐ <span>${FAMG.score}</span></div></div>
+ <div class="say">اضغط على الحروف بالترتيب وتهجَّ الكلمة <button class="sp" onclick="say('اضغط الحروف بالترتيب واهجَ الكلمة')">🔊</button></div>
+ <div class="card" style="text-align:center"><div class="fam-pic">${FAMICON[w[1]]}</div>
  <div style="margin:10px 0" id="famSlots">${w[2].map((p,i)=>`<span class="sylc" id="famsl${i}" style="opacity:.25">${p[0]}</span>`).join('')}</div>
  <div style="margin:10px 0">${chips}</div></div>
  <p class="sub" id="famfb">&nbsp;</p>`);
@@ -1339,7 +1339,7 @@ function games(){
   <button class="opt" onclick="missingLetterGame()"><span class="e">🔤</span>لعبة الحرف الناقص — أي حرف ينقص الكلمة؟</button>
   <button class="opt" onclick="readChooseGame()"><span class="e">🗣️</span>لعبة اقرأ واختر — اسمع والتقط الكلمة</button>
   <button class="opt" onclick="assembleGame()"><span class="e">🧩</span>لعبة ركّب واقرأ — اسمع الأجزاء واصنع الكلمة</button>
-  <button class="opt" onclick="famGame()"><span class="e">👨‍👩‍👧</span>لعبة عائلتي — هجِّ الكلمة واقرأها</button>
+  <button class="opt" onclick="famGame()"><span class="e">${FAMICON.family}</span>لعبة عائلتي — هجِّ الكلمة واقرأها</button>
   <button class="opt" onclick="videos()"><span class="e">🎬</span>فيديوهات حروفي — شاهد وتعلّم</button>
   <p class="sub">كل لعبة تتدرّب على ما تعلّمه ${k.name}. العبوا كما تشاءون!</p>`);
 }
